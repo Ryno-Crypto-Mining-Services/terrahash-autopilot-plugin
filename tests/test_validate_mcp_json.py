@@ -271,6 +271,24 @@ class TestStdioMcpRemotePin(unittest.TestCase):
                         ),
                     )
 
+    def test_encoded_bang_path_allowed_closed_env_rejected(self) -> None:
+        """Encoded ! in path (%21docs) must pass; %21HOST%21 must still fail."""
+        v.validate_stdio_entry(
+            "bang-path",
+            _entry(
+                "npx",
+                ["-y", "mcp-remote@0.17.4", "http://127.0.0.1:18000/%21docs"],
+            ),
+        )
+        with self.assertRaises(SystemExit):
+            v.validate_stdio_entry(
+                "bang-env",
+                _entry(
+                    "npx",
+                    ["-y", "mcp-remote@0.17.4", "http://%21HOST%21:18000/mcp"],
+                ),
+            )
+
     def test_l8_reject_dangerous_env(self) -> None:
         """L8: NODE_OPTIONS / LD_PRELOAD / PATH / DYLD_* must fail."""
         good_args = ["-y", "mcp-remote@0.17.4", "http://127.0.0.1:1/mcp"]

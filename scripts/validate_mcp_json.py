@@ -203,13 +203,14 @@ def _percent_decode_hex(url: str) -> str:
 def _url_has_env_placeholder(url: str) -> bool:
     """True for bang env forms or residual % after decoding complete %HH.
 
-    Decode (not scrub) so %25HOST%25 → %HOST% still fails. Residual % also
-    catches hex-leading names and incomplete encodings (100%, %2 kept reject).
+    Decode (not scrub) so %25HOST%25 → %HOST% still fails. Closed !VAR! is
+    checked on raw+decoded (%21HOST%21). Unclosed !VAR is raw-only so path
+    encodings like %21docs are not false positives.
     """
     decoded = _percent_decode_hex(url)
     if _BANG_ENV_RE.search(url) or _BANG_ENV_RE.search(decoded):
         return True
-    if _UNCLOSED_BANG_RE.search(url) or _UNCLOSED_BANG_RE.search(decoded):
+    if _UNCLOSED_BANG_RE.search(url):
         return True
     return "%" in decoded
 
