@@ -167,14 +167,20 @@ class TestStdioMcpRemotePin(unittest.TestCase):
 
     def test_l7_reject_percent_env_url(self) -> None:
         """L7: Windows-style %VAR% URL placeholders must fail."""
-        with self.assertRaises(SystemExit):
-            v.validate_stdio_entry(
-                "l7",
-                _entry(
-                    "npx",
-                    ["-y", "mcp-remote@0.17.4", "http://%HOST%:18000/mcp"],
-                ),
-            )
+        for url in (
+            "http://%HOST%:18000/mcp",
+            "http://%HOST-NAME%:18000/mcp",
+            "https://%foo.bar%/mcp",
+        ):
+            with self.subTest(url=url):
+                with self.assertRaises(SystemExit):
+                    v.validate_stdio_entry(
+                        "l7",
+                        _entry(
+                            "npx",
+                            ["-y", "mcp-remote@0.17.4", url],
+                        ),
+                    )
 
     def test_l2_leading_zeros_rejected(self) -> None:
         with self.assertRaises(SystemExit):

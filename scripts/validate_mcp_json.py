@@ -35,7 +35,8 @@ _DETECT_STRIP_RE = re.compile(
 )
 _SHELL_META_RE = re.compile(r"(?:&&|[;&|`$]|\n|\r)")
 _PACKAGE_FLAG_RE = re.compile(r"^(?:--package(?:=|$)|-p(?:=|$))", re.IGNORECASE)
-_PERCENT_ENV_RE = re.compile(r"%[A-Za-z_][A-Za-z0-9_]*%")
+# Any non-empty %...% placeholder (Windows env expansion); no newlines inside.
+_PERCENT_ENV_RE = re.compile(r"%[^\n\r%]+%")
 _NPM_CONFIG_PREFIX = "npm_config_"
 
 
