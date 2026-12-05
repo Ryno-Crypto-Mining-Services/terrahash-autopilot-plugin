@@ -3,7 +3,7 @@ name: connect-autopilot-mcp
 description: >-
   Configure a host MCP client for TerraHash Autopilot's read-only MCP adapter.
   Use when connecting Cursor or another MCP host to Autopilot profitability
-  tools. Placeholders only; no public FQDN claims.
+  tools. Operator/loopback until a public registry listing is approved.
 ---
 
 # Connect Autopilot MCP
@@ -28,8 +28,9 @@ verified tool surface. Do not stand up a second MCP server in this plugin repo.
 - Autopilot MCP is reachable on an **operator-supplied** URL.
 - Plugin / host variable `AUTOPILOT_MCP_URL` is set (see root `mcp.json`).
 - Prefer loopback for local demos: `http://127.0.0.1:18100/mcp`.
-- Tailscale MagicDNS is an operator pattern only:
+- Tailscale MagicDNS is an operator pattern only (customers never Tailscale):
   `http://terrahash-autopilot-mcp.<tailnet>:18100/mcp`.
+- Do not claim a public Autopilot Custom Connector until listing is approved.
 
 ## Verified tool surface (at evidence SHA)
 
@@ -44,7 +45,7 @@ Default invoke mode upstream is **in-process**; HTTP loopback is for hosts.
 - Read-only. No writes, payments, miner/pool control, or `publish_agent_card`.
 - Demo/fixture data with provenance labels — do not relabel as live.
 - Skills do not authorize calls; upstream policy does.
-- Never invent public Cloudflare / internet FQDNs in config.
+- Never invent public FQDNs; Autopilot is not on the customer registry path yet.
 
 ## Related skills
 

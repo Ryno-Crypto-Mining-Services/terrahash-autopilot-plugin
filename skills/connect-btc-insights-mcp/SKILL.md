@@ -25,7 +25,9 @@ upstream `catalog.yaml`; this plugin must not invent tool ids.
 
 ## Prerequisites
 
-- Operator-approved `BTC_INSIGHTS_MCP_URL` (plugin variable / host config).
+- Set `BTC_INSIGHTS_MCP_URL` (plugin variable / host config).
+- **Customer path:** `https://mcp-gateway.rynocrypto.com/registry/btc-insights/`
+  (mcp-gateway-registry OBO; see `docs/endpoints.md`).
 - Server enforces policy in `execution.py` / `security/` — skills cannot bypass.
 - Demo vs live data depends on upstream configuration; preserve provenance.
 
@@ -42,10 +44,13 @@ table.
 ## Constraints
 
 - Skills are guidance, not approval or entitlement.
-- Paid exposure / x402 paths remain default-off upstream — do not document
-  unpaid origin bypass.
-- No public FQDN invention in this plugin.
+- Paid exposure / x402 session sale depends on Gate 2 (Cloudflare) — free OBO
+  connector docs do not wait on it; do not document unpaid origin bypass.
+- Do not invent FQDNs beyond the Project-approved registry hostname.
+- Customers never Tailscale; do not use Worker URLs as primary discovery.
 - GHCR image existence does not imply this plugin deploys or publishes it.
+- Claude Desktop: use Custom Connectors for the registry HTTPS URL; do not put
+  a raw `url` field in `claude_desktop_config.json` (stdio-only).
 
 ## Related skills
 
