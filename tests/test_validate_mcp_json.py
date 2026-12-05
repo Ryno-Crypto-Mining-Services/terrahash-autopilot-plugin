@@ -146,6 +146,36 @@ class TestStdioMcpRemotePin(unittest.TestCase):
                 ),
             )
 
+    def test_l6_reject_npm_config_env(self) -> None:
+        """L6: env.npm_config_* must not override the reviewed pin."""
+        good_args = ["-y", "mcp-remote@0.17.4", "http://127.0.0.1:1/mcp"]
+        for key in (
+            "npm_config_package",
+            "npm_config_registry",
+            "npm_config_userconfig",
+            "NPM_CONFIG_PACKAGE",
+        ):
+            with self.subTest(key=key):
+                entry = _entry("npx", good_args)
+                entry["env"] = {key: "mcp-remote@latest"}
+                with self.assertRaises(SystemExit):
+                    v.validate_stdio_entry("l6", entry)
+        # Benign env is allowed; missing env remains OK.
+        ok = _entry("npx", good_args)
+        ok["env"] = {"FOO": "bar"}
+        v.validate_stdio_entry("l6-ok", ok)
+
+    def test_l7_reject_percent_env_url(self) -> None:
+        """L7: Windows-style %VAR% URL placeholders must fail."""
+        with self.assertRaises(SystemExit):
+            v.validate_stdio_entry(
+                "l7",
+                _entry(
+                    "npx",
+                    ["-y", "mcp-remote@0.17.4", "http://%HOST%:18000/mcp"],
+                ),
+            )
+
     def test_l2_leading_zeros_rejected(self) -> None:
         with self.assertRaises(SystemExit):
             v.validate_stdio_entry(

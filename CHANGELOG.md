@@ -33,6 +33,7 @@ All notable changes to this project are documented in this file.
   instead of normalizing them away (Copilot r4813394483).
 - Strict npx layout: only `-y`/`--yes` before package; reject `-c`/`--call`;
   require exact pin as first positional (Copilot r4813409911 / r4813409937).
+- Reject stdio `env.npm_config_*` (L6) and `%VAR%` URL placeholders (L7).
 
 ## [0.1.0] — 2026-11 (scaffold)
 

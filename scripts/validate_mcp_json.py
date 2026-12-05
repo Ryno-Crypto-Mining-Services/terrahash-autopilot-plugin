@@ -35,6 +35,8 @@ _DETECT_STRIP_RE = re.compile(
 )
 _SHELL_META_RE = re.compile(r"(?:&&|[;&|`$]|\n|\r)")
 _PACKAGE_FLAG_RE = re.compile(r"^(?:--package(?:=|$)|-p(?:=|$))", re.IGNORECASE)
+_PERCENT_ENV_RE = re.compile(r"%[A-Za-z_][A-Za-z0-9_]*%")
+_NPM_CONFIG_PREFIX = "npm_config_"
 
 
 def _fail(message: str) -> None:
@@ -124,6 +126,11 @@ def _validate_npx_arg_layout(server_name: str, string_args: list[str]) -> None:
             f"stdio fixture server {server_name} requires http(s) URL after pin "
             f"(got {string_args[index]!r})"
         )
+    if _PERCENT_ENV_RE.search(url):
+        _fail(
+            f"stdio fixture server {server_name} rejects %VAR% URL placeholders "
+            f"(got {string_args[index]!r})"
+        )
     if _is_mcp_remote_related(url) or _is_disallowed_install_form(url):
         _fail(
             f"stdio fixture server {server_name} rejects package-like URL arg "
@@ -157,6 +164,25 @@ def _validate_npx_arg_layout(server_name: str, string_args: list[str]) -> None:
             f"stdio fixture server {server_name} rejects trailing arg "
             f"{string_args[index]!r}"
         )
+
+
+def _validate_stdio_env(server_name: str, entry: Mapping[str, object]) -> None:
+    """Reject npm_config_* env overrides that can bypass the reviewed pin."""
+    if "env" not in entry:
+        return
+    env = entry.get("env")
+    if not isinstance(env, dict):
+        _fail(f"stdio fixture server {server_name} env must be an object")
+    for key, value in env.items():
+        if not isinstance(key, str) or not isinstance(value, str):
+            _fail(
+                f"stdio fixture server {server_name} env keys/values must be strings"
+            )
+        if key.casefold().startswith(_NPM_CONFIG_PREFIX):
+            _fail(
+                f"stdio fixture server {server_name} rejects env {key!r} "
+                "(npm_config_* can override package/registry/userconfig)"
+            )
 
 
 def validate_stdio_entry(server_name: str, entry: Mapping[str, object]) -> None:
@@ -196,6 +222,7 @@ def validate_stdio_entry(server_name: str, entry: Mapping[str, object]) -> None:
                 f"install forms (got {raw!r})"
             )
 
+    _validate_stdio_env(server_name, entry)
     _validate_npx_arg_layout(server_name, string_args)
 
 
