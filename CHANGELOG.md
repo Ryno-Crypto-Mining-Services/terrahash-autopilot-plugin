@@ -34,10 +34,11 @@ All notable changes to this project are documented in this file.
 - Strict npx layout: only `-y`/`--yes` before package; reject `-c`/`--call`;
   require exact pin as first positional (Copilot r4813409911 / r4813409937).
 - Reject stdio `env.npm_config_*` (L6) and `%VAR%` URL placeholders (L7).
-- Allow legitimate URL `%HH` encodings; reject residual `%` / `!VAR!` (C1/L7/L10),
-  including hex-leading names like `%A0HOST%` (Copilot r4813496453).
-- Deny stdio env `NODE_OPTIONS`/`LD_PRELOAD`/`PATH`/`DYLD_*`/`npm_config_*` (L8);
-  normalize dashed/ZWSP keys (L9).
+- Allow legitimate URL `%HH` encodings; decode then reject residual `%` / bang
+  forms (C1/C2/L7/L10), including `%25HOST%25` and hex-leading `%A0HOST%`.
+- Deny stdio env `NODE_OPTIONS`/`LD_PRELOAD`/`PATH`/`DYLD_*`/`npm_config_*` plus
+  `NODE_PATH`/`LD_LIBRARY_PATH`/`BASH_ENV`/`ENV`/`PYTHONPATH`/`JAVA_TOOL_OPTIONS`
+  (L8); normalize dashed/ZWSP keys (L9).
 
 ## [0.1.0] — 2026-11 (scaffold)
 

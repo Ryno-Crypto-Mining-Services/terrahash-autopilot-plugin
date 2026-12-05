@@ -35,14 +35,27 @@ _DETECT_STRIP_RE = re.compile(
 )
 _SHELL_META_RE = re.compile(r"(?:&&|[;&|`$]|\n|\r)")
 _PACKAGE_FLAG_RE = re.compile(r"^(?:--package(?:=|$)|-p(?:=|$))", re.IGNORECASE)
-# Percent-encoding (%HH) is legitimate in URLs; any residual % after scrub is env-like.
+# Percent-encoding (%HH); decode before residual-% / bang checks (C2: %25HOST%25).
 _HEX_PERCENT_RE = re.compile(r"%[0-9A-Fa-f]{2}")
-_BANG_ENV_RE = re.compile(r"![A-Za-z_][A-Za-z0-9_.-]*!")
+_BANG_ENV_RE = re.compile(r"![A-Za-z0-9_][A-Za-z0-9_.-]*!")
+_UNCLOSED_BANG_RE = re.compile(r"![A-Za-z0-9_]")
 _ENV_KEY_NOISE_RE = re.compile(
     r"[\s\u00a0\u1680\u2000-\u200f\u2028\u2029\u202f\u205f\u3000\ufeff]+"
 )
 _ENV_KEY_OK_RE = re.compile(r"^[A-Za-z0-9_]+$")
-_DENIED_ENV_EXACT = frozenset({"node_options", "ld_preload", "path"})
+_DENIED_ENV_EXACT = frozenset(
+    {
+        "node_options",
+        "ld_preload",
+        "path",
+        "node_path",
+        "ld_library_path",
+        "bash_env",
+        "env",
+        "pythonpath",
+        "java_tool_options",
+    }
+)
 _DENIED_ENV_PREFIXES = ("npm_config_", "dyld_")
 
 
@@ -173,15 +186,32 @@ def _validate_npx_arg_layout(server_name: str, string_args: list[str]) -> None:
         )
 
 
-def _url_has_env_placeholder(url: str) -> bool:
-    """True for !VAR! or any residual % after removing complete %HH encodings.
+def _percent_decode_hex(url: str) -> str:
+    """Iteratively decode %HH so %25HOST%25 becomes %HOST% before checks."""
 
-    Residual-% catches hex-leading names (%A0HOST%, %ABCD%) that scrubbing
-    would otherwise mutilate into a non-match.
+    def _decode_match(match: re.Match[str]) -> str:
+        return chr(int(match.group(0)[1:], 16))
+
+    previous = None
+    decoded = url
+    while previous != decoded:
+        previous = decoded
+        decoded = _HEX_PERCENT_RE.sub(_decode_match, decoded)
+    return decoded
+
+
+def _url_has_env_placeholder(url: str) -> bool:
+    """True for bang env forms or residual % after decoding complete %HH.
+
+    Decode (not scrub) so %25HOST%25 → %HOST% still fails. Residual % also
+    catches hex-leading names and incomplete encodings (100%, %2 kept reject).
     """
-    if _BANG_ENV_RE.search(url):
+    decoded = _percent_decode_hex(url)
+    if _BANG_ENV_RE.search(url) or _BANG_ENV_RE.search(decoded):
         return True
-    return "%" in _HEX_PERCENT_RE.sub("", url)
+    if _UNCLOSED_BANG_RE.search(url) or _UNCLOSED_BANG_RE.search(decoded):
+        return True
+    return "%" in decoded
 
 
 def _normalize_env_key(key: str) -> str:

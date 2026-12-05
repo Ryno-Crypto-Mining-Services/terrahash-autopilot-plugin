@@ -211,6 +211,66 @@ class TestStdioMcpRemotePin(unittest.TestCase):
                         ),
                     )
 
+    def test_c2_reject_percent_encoded_percent_env(self) -> None:
+        """C2: %25HOST%25 must not bypass after %HH scrub (regress vs 160f94d)."""
+        with self.assertRaises(SystemExit):
+            v.validate_stdio_entry(
+                "c2",
+                _entry(
+                    "npx",
+                    ["-y", "mcp-remote@0.17.4", "http://%25HOST%25:18000/mcp"],
+                ),
+            )
+
+    def test_l8_residual_dangerous_env(self) -> None:
+        """L8 residual: NODE_PATH / LD_LIBRARY_PATH / BASH_ENV / ENV / …"""
+        good_args = ["-y", "mcp-remote@0.17.4", "http://127.0.0.1:1/mcp"]
+        for key in (
+            "NODE_PATH",
+            "LD_LIBRARY_PATH",
+            "BASH_ENV",
+            "ENV",
+            "PYTHONPATH",
+            "JAVA_TOOL_OPTIONS",
+        ):
+            with self.subTest(key=key):
+                entry = _entry("npx", good_args)
+                entry["env"] = {key: "/evil"}
+                with self.assertRaises(SystemExit):
+                    v.validate_stdio_entry("l8r", entry)
+
+    def test_l10_residual_bang_forms(self) -> None:
+        """L10 residual: unclosed !HOST and digit-led !123!."""
+        for url in (
+            "http://!HOST:18000/mcp",
+            "http://!123!:18000/mcp",
+        ):
+            with self.subTest(url=url):
+                with self.assertRaises(SystemExit):
+                    v.validate_stdio_entry(
+                        "l10r",
+                        _entry(
+                            "npx",
+                            ["-y", "mcp-remote@0.17.4", url],
+                        ),
+                    )
+
+    def test_info_fp_trailing_percent_still_rejected(self) -> None:
+        """Info FP: keep rejecting trailing 100% / incomplete %2 in fixtures."""
+        for url in (
+            "http://127.0.0.1:18000/mcp?q=100%",
+            "http://127.0.0.1:18000/mcp?q=%2",
+        ):
+            with self.subTest(url=url):
+                with self.assertRaises(SystemExit):
+                    v.validate_stdio_entry(
+                        "fp",
+                        _entry(
+                            "npx",
+                            ["-y", "mcp-remote@0.17.4", url],
+                        ),
+                    )
+
     def test_l8_reject_dangerous_env(self) -> None:
         """L8: NODE_OPTIONS / LD_PRELOAD / PATH / DYLD_* must fail."""
         good_args = ["-y", "mcp-remote@0.17.4", "http://127.0.0.1:1/mcp"]
