@@ -4,4 +4,6 @@ Follow `AGENTS.md`.
 - Skills are guidance only; enforcement is upstream and server-side.
 - Use `${AUTOPILOT_MCP_URL}` / `${BTC_INSIGHTS_MCP_URL}`; customer BTC Insights URL is the approved registry path in `docs/endpoints.md`.
 - Do not invent FQDNs beyond that registry. Do not claim BTC Insights A2A, Autopilot public listing, or marketplace readiness.
-- Run `python3 scripts/validate_skills.py`, `validate_mcp_json.py`, and `validate_pins.py` before proposing changes.
+- Run `python3 scripts/validate_skills.py`, `validate_mcp_json.py`,
+  `python3 -m unittest discover -s tests -v`, and `validate_pins.py` before
+  proposing changes.
