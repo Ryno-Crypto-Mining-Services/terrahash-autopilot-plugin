@@ -195,6 +195,22 @@ class TestStdioMcpRemotePin(unittest.TestCase):
                     _entry("npx", ["-y", "mcp-remote@0.17.4", url]),
                 )
 
+    def test_reject_hex_leading_percent_env(self) -> None:
+        """Copilot r4813496453: scrubbing %HH must not hide %A0HOST% / %ABCD%."""
+        for url in (
+            "http://%A0HOST%:18000/mcp",
+            "http://%ABCD%:18000/mcp",
+        ):
+            with self.subTest(url=url):
+                with self.assertRaises(SystemExit):
+                    v.validate_stdio_entry(
+                        "hex-lead",
+                        _entry(
+                            "npx",
+                            ["-y", "mcp-remote@0.17.4", url],
+                        ),
+                    )
+
     def test_l8_reject_dangerous_env(self) -> None:
         """L8: NODE_OPTIONS / LD_PRELOAD / PATH / DYLD_* must fail."""
         good_args = ["-y", "mcp-remote@0.17.4", "http://127.0.0.1:1/mcp"]

@@ -35,12 +35,9 @@ _DETECT_STRIP_RE = re.compile(
 )
 _SHELL_META_RE = re.compile(r"(?:&&|[;&|`$]|\n|\r)")
 _PACKAGE_FLAG_RE = re.compile(r"^(?:--package(?:=|$)|-p(?:=|$))", re.IGNORECASE)
-# Percent-encoding (%HH) is legitimate in URLs; scrub before env-placeholder checks.
+# Percent-encoding (%HH) is legitimate in URLs; any residual % after scrub is env-like.
 _HEX_PERCENT_RE = re.compile(r"%[0-9A-Fa-f]{2}")
-# Letter-led Windows-style %NAME% (hyphen/dot allowed; not a hex escape after scrub).
-_PERCENT_ENV_RE = re.compile(r"%[A-Za-z_][A-Za-z0-9_.-]*%")
 _BANG_ENV_RE = re.compile(r"![A-Za-z_][A-Za-z0-9_.-]*!")
-_UNCLOSED_PERCENT_RE = re.compile(r"%[A-Za-z_]")
 _ENV_KEY_NOISE_RE = re.compile(
     r"[\s\u00a0\u1680\u2000-\u200f\u2028\u2029\u202f\u205f\u3000\ufeff]+"
 )
@@ -177,13 +174,14 @@ def _validate_npx_arg_layout(server_name: str, string_args: list[str]) -> None:
 
 
 def _url_has_env_placeholder(url: str) -> bool:
-    """True when URL still has Windows/CMD env forms after scrubbing %HH."""
-    scrubbed = _HEX_PERCENT_RE.sub("", url)
-    if "%%" in scrubbed:
+    """True for !VAR! or any residual % after removing complete %HH encodings.
+
+    Residual-% catches hex-leading names (%A0HOST%, %ABCD%) that scrubbing
+    would otherwise mutilate into a non-match.
+    """
+    if _BANG_ENV_RE.search(url):
         return True
-    if _PERCENT_ENV_RE.search(scrubbed) or _BANG_ENV_RE.search(scrubbed):
-        return True
-    return bool(_UNCLOSED_PERCENT_RE.search(scrubbed))
+    return "%" in _HEX_PERCENT_RE.sub("", url)
 
 
 def _normalize_env_key(key: str) -> str:
