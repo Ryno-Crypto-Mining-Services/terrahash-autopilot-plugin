@@ -289,6 +289,17 @@ class TestStdioMcpRemotePin(unittest.TestCase):
                 ),
             )
 
+    def test_reject_ambiguous_two_hex_windows_placeholder(self) -> None:
+        """Copilot r4813558077: %AB%CD host must not decode away %AB%."""
+        with self.assertRaises(SystemExit):
+            v.validate_stdio_entry(
+                "hex2",
+                _entry(
+                    "npx",
+                    ["-y", "mcp-remote@0.17.4", "http://%AB%CD:18000/mcp"],
+                ),
+            )
+
     def test_l8_reject_dangerous_env(self) -> None:
         """L8: NODE_OPTIONS / LD_PRELOAD / PATH / DYLD_* must fail."""
         good_args = ["-y", "mcp-remote@0.17.4", "http://127.0.0.1:1/mcp"]

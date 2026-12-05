@@ -37,6 +37,8 @@ _SHELL_META_RE = re.compile(r"(?:&&|[;&|`$]|\n|\r)")
 _PACKAGE_FLAG_RE = re.compile(r"^(?:--package(?:=|$)|-p(?:=|$))", re.IGNORECASE)
 # Percent-encoding (%HH); decode before residual-% / bang checks (C2: %25HOST%25).
 _HEX_PERCENT_RE = re.compile(r"%[0-9A-Fa-f]{2}")
+# Two-hex Windows %AB% is ambiguous with encoding; reject outside query/fragment.
+_AMBIGUOUS_HEX_ENV_RE = re.compile(r"%[0-9A-Fa-f]{2}%")
 _BANG_ENV_RE = re.compile(r"![A-Za-z0-9_][A-Za-z0-9_.-]*!")
 _UNCLOSED_BANG_RE = re.compile(r"![A-Za-z0-9_]")
 _ENV_KEY_NOISE_RE = re.compile(
@@ -200,13 +202,30 @@ def _percent_decode_hex(url: str) -> str:
     return decoded
 
 
+def _has_ambiguous_hex_env_placeholder(url: str) -> bool:
+    """True for %HH% outside query/fragment (Windows two-hex var vs encoding).
+
+    Host forms like %AB%CD decode to no residual %; query C1 cases (%20%21)
+    remain allowed when they appear after ? or #.
+    """
+    for match in _AMBIGUOUS_HEX_ENV_RE.finditer(url):
+        prefix = url[: match.start()]
+        if "?" in prefix or "#" in prefix:
+            continue
+        return True
+    return False
+
+
 def _url_has_env_placeholder(url: str) -> bool:
     """True for bang env forms or residual % after decoding complete %HH.
 
     Decode (not scrub) so %25HOST%25 → %HOST% still fails. Closed !VAR! is
     checked on raw+decoded (%21HOST%21). Unclosed !VAR is raw-only so path
-    encodings like %21docs are not false positives.
+    encodings like %21docs are not false positives. Ambiguous %HH% outside
+    query/fragment is rejected before decode.
     """
+    if _has_ambiguous_hex_env_placeholder(url):
+        return True
     decoded = _percent_decode_hex(url)
     if _BANG_ENV_RE.search(url) or _BANG_ENV_RE.search(decoded):
         return True
