@@ -23,6 +23,10 @@ MCP_REMOTE_PIN_RE = re.compile(
     r"^mcp-remote@(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$"
 )
 ALLOWED_COMMANDS = frozenset({"npx"})
+# Only yes-flags before the package; reject -c/--call and all other npx options.
+ALLOWED_NPX_FLAGS = frozenset({"-y", "--yes"})
+ALLOWED_POST_PIN_FLAGS = frozenset({"--transport"})
+ALLOWED_POST_PIN_FLAG_VALUES = frozenset({"http-only"})
 REQUIRED_SERVERS = ("autopilot", "btc-insights")
 REQUIRED_VARS = ("AUTOPILOT_MCP_URL", "BTC_INSIGHTS_MCP_URL")
 # Detection-only: find mcp-remote-related args without accepting altered tokens.
@@ -78,6 +82,83 @@ def _is_disallowed_install_form(trimmed: str) -> bool:
     return False
 
 
+def _validate_npx_arg_layout(server_name: str, string_args: list[str]) -> None:
+    """Require allowlisted flags then exact pin as the first positional package."""
+    index = 0
+    while index < len(string_args):
+        trimmed = boundary_trim(string_args[index])
+        if trimmed in ALLOWED_NPX_FLAGS:
+            index += 1
+            continue
+        if trimmed.startswith("-"):
+            _fail(
+                f"stdio fixture server {server_name} rejects npx option "
+                f"{string_args[index]!r}; only {sorted(ALLOWED_NPX_FLAGS)} "
+                "are allowed before the package "
+                "(including rejection of -c/--call)"
+            )
+        break
+
+    if index >= len(string_args):
+        _fail(
+            f"stdio fixture server {server_name} requires "
+            f"{REQUIRED_MCP_REMOTE_PIN} as the first positional package"
+        )
+
+    pin_raw = string_args[index]
+    pin = boundary_trim(pin_raw)
+    if pin != REQUIRED_MCP_REMOTE_PIN or not MCP_REMOTE_PIN_RE.fullmatch(pin):
+        _fail(
+            f"stdio fixture server {server_name} requires "
+            f"{REQUIRED_MCP_REMOTE_PIN} as the first positional package "
+            f"(got {pin_raw!r})"
+        )
+    index += 1
+
+    if index >= len(string_args):
+        _fail(f"stdio fixture server {server_name} requires a URL after the pin")
+
+    url = boundary_trim(string_args[index])
+    if not (url.startswith("http://") or url.startswith("https://")):
+        _fail(
+            f"stdio fixture server {server_name} requires http(s) URL after pin "
+            f"(got {string_args[index]!r})"
+        )
+    if _is_mcp_remote_related(url) or _is_disallowed_install_form(url):
+        _fail(
+            f"stdio fixture server {server_name} rejects package-like URL arg "
+            f"(got {string_args[index]!r})"
+        )
+    index += 1
+
+    while index < len(string_args):
+        trimmed = boundary_trim(string_args[index])
+        if trimmed in ALLOWED_POST_PIN_FLAGS:
+            index += 1
+            if index >= len(string_args):
+                _fail(
+                    f"stdio fixture server {server_name} flag {trimmed!r} "
+                    "requires a value"
+                )
+            value = boundary_trim(string_args[index])
+            if value not in ALLOWED_POST_PIN_FLAG_VALUES:
+                _fail(
+                    f"stdio fixture server {server_name} rejects "
+                    f"{trimmed} value {string_args[index]!r}"
+                )
+            index += 1
+            continue
+        if trimmed.startswith("-") or _is_mcp_remote_related(trimmed):
+            _fail(
+                f"stdio fixture server {server_name} rejects trailing arg "
+                f"{string_args[index]!r}"
+            )
+        _fail(
+            f"stdio fixture server {server_name} rejects trailing arg "
+            f"{string_args[index]!r}"
+        )
+
+
 def validate_stdio_entry(server_name: str, entry: Mapping[str, object]) -> None:
     """Reject mutable / shell-wrapped mcp-remote installs in a stdio MCP entry."""
     if "url" in entry:
@@ -115,35 +196,7 @@ def validate_stdio_entry(server_name: str, entry: Mapping[str, object]) -> None:
                 f"install forms (got {raw!r})"
             )
 
-    package_tokens: list[str] = []
-    for index, raw in enumerate(string_args):
-        if index > 0 and string_args[index - 1] in {"--package", "-p"}:
-            _fail(
-                f"stdio fixture server {server_name} rejects --package/-p values "
-                f"(got {raw!r})"
-            )
-        trimmed = boundary_trim(raw)
-        if not _is_mcp_remote_related(trimmed):
-            continue
-        # Exact token only — do not delete embedded ZWSP/spaces to force a match.
-        if trimmed != REQUIRED_MCP_REMOTE_PIN:
-            _fail(
-                f"stdio fixture server {server_name} must pin exact "
-                f"{REQUIRED_MCP_REMOTE_PIN} (got {raw!r}; "
-                "embedded whitespace/ZWSP and mutable tags are rejected)"
-            )
-        if not MCP_REMOTE_PIN_RE.fullmatch(trimmed):
-            _fail(
-                f"stdio fixture server {server_name} must pin exact "
-                f"{REQUIRED_MCP_REMOTE_PIN} (got {trimmed!r})"
-            )
-        package_tokens.append(trimmed)
-
-    if len(package_tokens) != 1:
-        _fail(
-            f"stdio fixture server {server_name} must have exactly one mcp-remote "
-            f"package token (got {package_tokens!r})"
-        )
+    _validate_npx_arg_layout(server_name, string_args)
 
 
 def _is_stdio_server_entry(entry: object) -> bool:

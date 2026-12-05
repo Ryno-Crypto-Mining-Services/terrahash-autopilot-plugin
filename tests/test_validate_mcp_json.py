@@ -118,6 +118,34 @@ class TestStdioMcpRemotePin(unittest.TestCase):
             ),
         )
 
+    def test_reject_npx_call_options(self) -> None:
+        """Copilot r4813409911: npx -c/--call executes arbitrary commands."""
+        cases = (
+            ["-y", "-c", "evil", "mcp-remote@0.17.4", "http://127.0.0.1:1/mcp"],
+            ["-y", "--call", "evil", "mcp-remote@0.17.4", "http://127.0.0.1:1/mcp"],
+            ["-c", "evil", "mcp-remote@0.17.4", "http://127.0.0.1:1/mcp"],
+        )
+        for args in cases:
+            with self.subTest(args=args):
+                with self.assertRaises(SystemExit):
+                    v.validate_stdio_entry("call", _entry("npx", args))
+
+    def test_require_pin_as_first_positional(self) -> None:
+        """Copilot r4813409937: decoy package before pin must fail."""
+        with self.assertRaises(SystemExit):
+            v.validate_stdio_entry(
+                "decoy",
+                _entry(
+                    "npx",
+                    [
+                        "-y",
+                        "untrusted-package@1.0.0",
+                        "mcp-remote@0.17.4",
+                        "http://127.0.0.1:1/mcp",
+                    ],
+                ),
+            )
+
     def test_l2_leading_zeros_rejected(self) -> None:
         with self.assertRaises(SystemExit):
             v.validate_stdio_entry(
