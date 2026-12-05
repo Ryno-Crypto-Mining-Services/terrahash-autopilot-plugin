@@ -35,9 +35,18 @@ _DETECT_STRIP_RE = re.compile(
 )
 _SHELL_META_RE = re.compile(r"(?:&&|[;&|`$]|\n|\r)")
 _PACKAGE_FLAG_RE = re.compile(r"^(?:--package(?:=|$)|-p(?:=|$))", re.IGNORECASE)
-# Any non-empty %...% placeholder (Windows env expansion); no newlines inside.
-_PERCENT_ENV_RE = re.compile(r"%[^\n\r%]+%")
-_NPM_CONFIG_PREFIX = "npm_config_"
+# Percent-encoding (%HH) is legitimate in URLs; scrub before env-placeholder checks.
+_HEX_PERCENT_RE = re.compile(r"%[0-9A-Fa-f]{2}")
+# Letter-led Windows-style %NAME% (hyphen/dot allowed; not a hex escape after scrub).
+_PERCENT_ENV_RE = re.compile(r"%[A-Za-z_][A-Za-z0-9_.-]*%")
+_BANG_ENV_RE = re.compile(r"![A-Za-z_][A-Za-z0-9_.-]*!")
+_UNCLOSED_PERCENT_RE = re.compile(r"%[A-Za-z_]")
+_ENV_KEY_NOISE_RE = re.compile(
+    r"[\s\u00a0\u1680\u2000-\u200f\u2028\u2029\u202f\u205f\u3000\ufeff]+"
+)
+_ENV_KEY_OK_RE = re.compile(r"^[A-Za-z0-9_]+$")
+_DENIED_ENV_EXACT = frozenset({"node_options", "ld_preload", "path"})
+_DENIED_ENV_PREFIXES = ("npm_config_", "dyld_")
 
 
 def _fail(message: str) -> None:
@@ -127,9 +136,9 @@ def _validate_npx_arg_layout(server_name: str, string_args: list[str]) -> None:
             f"stdio fixture server {server_name} requires http(s) URL after pin "
             f"(got {string_args[index]!r})"
         )
-    if _PERCENT_ENV_RE.search(url):
+    if _url_has_env_placeholder(url):
         _fail(
-            f"stdio fixture server {server_name} rejects %VAR% URL placeholders "
+            f"stdio fixture server {server_name} rejects env URL placeholders "
             f"(got {string_args[index]!r})"
         )
     if _is_mcp_remote_related(url) or _is_disallowed_install_form(url):
@@ -167,8 +176,35 @@ def _validate_npx_arg_layout(server_name: str, string_args: list[str]) -> None:
         )
 
 
+def _url_has_env_placeholder(url: str) -> bool:
+    """True when URL still has Windows/CMD env forms after scrubbing %HH."""
+    scrubbed = _HEX_PERCENT_RE.sub("", url)
+    if "%%" in scrubbed:
+        return True
+    if _PERCENT_ENV_RE.search(scrubbed) or _BANG_ENV_RE.search(scrubbed):
+        return True
+    return bool(_UNCLOSED_PERCENT_RE.search(scrubbed))
+
+
+def _normalize_env_key(key: str) -> str:
+    """Lowercase, map -→_, strip space/ZWSP — for denylist matching only."""
+    return _ENV_KEY_NOISE_RE.sub("", key).replace("-", "_").casefold()
+
+
+def _is_denied_env_key(normalized: str) -> bool:
+    if normalized in _DENIED_ENV_EXACT:
+        return True
+    if any(normalized.startswith(prefix) for prefix in _DENIED_ENV_PREFIXES):
+        return True
+    # Noise-stripped keys (npm\u200bconfig_*) lose underscores between tokens.
+    collapsed = normalized.replace("_", "")
+    if collapsed.startswith("npmconfig") or collapsed.startswith("dyld"):
+        return True
+    return collapsed in {"nodeoptions", "ldpreload", "path"}
+
+
 def _validate_stdio_env(server_name: str, entry: Mapping[str, object]) -> None:
-    """Reject npm_config_* env overrides that can bypass the reviewed pin."""
+    """Reject env keys that can bypass the reviewed pin or hijack the process."""
     if "env" not in entry:
         return
     env = entry.get("env")
@@ -179,10 +215,16 @@ def _validate_stdio_env(server_name: str, entry: Mapping[str, object]) -> None:
             _fail(
                 f"stdio fixture server {server_name} env keys/values must be strings"
             )
-        if key.casefold().startswith(_NPM_CONFIG_PREFIX):
+        normalized = _normalize_env_key(key)
+        if not _ENV_KEY_OK_RE.fullmatch(normalized):
             _fail(
                 f"stdio fixture server {server_name} rejects env {key!r} "
-                "(npm_config_* can override package/registry/userconfig)"
+                "(keys must normalize to [A-Za-z0-9_]+)"
+            )
+        if _is_denied_env_key(normalized):
+            _fail(
+                f"stdio fixture server {server_name} rejects env {key!r} "
+                "(denied: NODE_OPTIONS/LD_PRELOAD/PATH/DYLD_*/npm_config_*)"
             )
 
 

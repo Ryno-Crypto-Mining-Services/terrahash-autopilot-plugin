@@ -182,6 +182,72 @@ class TestStdioMcpRemotePin(unittest.TestCase):
                         ),
                     )
 
+    def test_c1_allow_percent_encoded_urls(self) -> None:
+        """C1: legitimate %HH encodings must not be treated as %NAME%."""
+        for url in (
+            "http://127.0.0.1:18000/mcp?q=%20%21",
+            "http://127.0.0.1:18000/mcp?q=%C3%A9",
+            "http://127.0.0.1:18000/mcp?q=%A0%B0",
+        ):
+            with self.subTest(url=url):
+                v.validate_stdio_entry(
+                    "c1-pct",
+                    _entry("npx", ["-y", "mcp-remote@0.17.4", url]),
+                )
+
+    def test_l8_reject_dangerous_env(self) -> None:
+        """L8: NODE_OPTIONS / LD_PRELOAD / PATH / DYLD_* must fail."""
+        good_args = ["-y", "mcp-remote@0.17.4", "http://127.0.0.1:1/mcp"]
+        for key in (
+            "NODE_OPTIONS",
+            "LD_PRELOAD",
+            "PATH",
+            "DYLD_INSERT_LIBRARIES",
+            "dyld_library_path",
+        ):
+            with self.subTest(key=key):
+                entry = _entry("npx", good_args)
+                entry["env"] = {key: "--require ./evil.js"}
+                with self.assertRaises(SystemExit):
+                    v.validate_stdio_entry("l8", entry)
+
+    def test_l9_normalize_env_keys(self) -> None:
+        """L9: dashed / ZWSP / space keys must not bypass denylist."""
+        good_args = ["-y", "mcp-remote@0.17.4", "http://127.0.0.1:1/mcp"]
+        for key in (
+            "npm-config-package",
+            "npm\u200bconfig_package",
+            "npm config_package",
+            "npm\tconfig_registry",
+        ):
+            with self.subTest(key=key):
+                entry = _entry("npx", good_args)
+                entry["env"] = {key: "mcp-remote@latest"}
+                with self.assertRaises(SystemExit):
+                    v.validate_stdio_entry("l9", entry)
+        # Non-identifier after normalize is rejected.
+        bad = _entry("npx", good_args)
+        bad["env"] = {"FOO$BAR": "x"}
+        with self.assertRaises(SystemExit):
+            v.validate_stdio_entry("l9-id", bad)
+
+    def test_l10_reject_exotic_percent_forms(self) -> None:
+        """L10: !HOST!, empty %%, unclosed %HOST must fail."""
+        for url in (
+            "http://!HOST!:18000/mcp",
+            "http://127.0.0.1:18000/%%/mcp",
+            "http://%HOST:18000/mcp",
+        ):
+            with self.subTest(url=url):
+                with self.assertRaises(SystemExit):
+                    v.validate_stdio_entry(
+                        "l10",
+                        _entry(
+                            "npx",
+                            ["-y", "mcp-remote@0.17.4", url],
+                        ),
+                    )
+
     def test_l2_leading_zeros_rejected(self) -> None:
         with self.assertRaises(SystemExit):
             v.validate_stdio_entry(
