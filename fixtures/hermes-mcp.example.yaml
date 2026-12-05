@@ -1,0 +1,14 @@
+# Example Hermes profile mcp_servers snippet (not a live credential store).
+# Place under ~/.hermes/config.yaml (profile-aware) — see docs/hermes.md.
+# Customers: registry HTTPS only. Operators may use loopback for Autopilot demos.
+
+mcp_servers:
+  btc-insights:
+    url: "https://mcp-gateway.rynocrypto.com/registry/btc-insights/"
+    auth: oauth
+    # Do not commit Authorization headers or client material.
+    # Complete OAuth against Keycloak-in-registry on first connect.
+
+  # Operator/debug only — Autopilot not publicly listed yet:
+  # autopilot:
+  #   url: "http://127.0.0.1:18100/mcp"

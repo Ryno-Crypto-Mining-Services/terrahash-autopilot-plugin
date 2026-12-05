@@ -119,16 +119,13 @@ on Gate 2 x402 for TerraHash’s paid MCP path.
 
 ## Hermes
 
-Hermes is an MCP-capable operator/agent host in the TerraHash stack.
+Hermes is an MCP-capable operator/agent host. Configure `mcp_servers` in the
+Hermes profile `config.yaml` with the BTC Insights registry URL (customer) or
+Autopilot loopback (operator). Full notes, YAML example, and **Gate 2 paid-path
+dependency** (native MCP does not sign x402): [`hermes.md`](./hermes.md).
 
-1. Configure the MCP HTTP endpoint to the BTC Insights registry URL (customer)
-   or loopback (debug).
-2. Follow skills for tool ids (`get_network_overview`, hashprice tools, etc.).
-3. **Paid** settle (x402 → registry → tools/call) is **not** native Hermes MCP
-   signing today — Gate 2 Cloudflare paid-MCP work + a payment helper are
-   required. Free OBO `initialize` / `tools/list` does not wait on Gate 2.
-
-Do not use Tailscale MagicDNS as the Hermes customer path.
+Fixture: `fixtures/hermes-mcp.example.yaml`. Do not use Tailscale as the
+customer path. ChatGPT/Grok packaging remains docs-only (see sections below).
 
 ---
 

@@ -43,3 +43,5 @@ listed registry path. Keep `AUTOPILOT_MCP_URL` as an operator-supplied variable
 Revenue MCP (x402 session → registry → BTC Insights) depends on Gate 2 paid
 settle (Project Cloudflare PR #85 and related). Free OBO connector documentation
 does **not** wait on Gate 2. Do not document unpaid origin bypass.
+
+Hermes-specific free vs paid split: [`hermes.md`](./hermes.md).

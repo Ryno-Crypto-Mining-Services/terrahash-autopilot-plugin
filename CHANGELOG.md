@@ -10,7 +10,9 @@ All notable changes to this project are documented in this file.
 - Claude Desktop fixtures: `fixtures/claude-desktop.mcp-remote.example.json`,
   `fixtures/claude-custom-connector.example.md`.
 - Host matrix expansion for Claude Custom Connectors, ChatGPT/Grok packaging
-  honesty, Hermes Gate 2 paid-path note, OpenClaw docs-only.
+  honesty, OpenClaw docs-only.
+- `docs/hermes.md` + `fixtures/hermes-mcp.example.yaml` — Hermes free OBO
+  `mcp_servers` config and Gate 2 paid-path dependency (no settle scripts).
 
 ### Changed
 

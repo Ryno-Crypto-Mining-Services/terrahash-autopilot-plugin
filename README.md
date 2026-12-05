@@ -16,7 +16,7 @@ container image, Helm chart, or marketplace listing submission.
 | `skills/*/SKILL.md` | How to configure and call verified Autopilot / BTC Insights tools |
 | `mcp.json` | `${AUTOPILOT_MCP_URL}` / `${BTC_INSIGHTS_MCP_URL}` |
 | `docs/` | Host matrix, endpoints, security/provenance, protocol pin mirror |
-| `fixtures/` | Example Cursor MCP JSON + Claude Desktop stdio bridge / connector notes |
+| `fixtures/` | Cursor MCP JSON, Claude Desktop bridge/connector notes, Hermes `mcp_servers` YAML |
 | `scripts/validate_*.py` | Structure, JSON, and pin consistency gates |
 
 ## What this is not
@@ -82,7 +82,7 @@ Details: [`docs/protocol-pins.md`](docs/protocol-pins.md).
 
 See [`docs/hosts.md`](docs/hosts.md) for Cursor, Claude Desktop/Code, ChatGPT,
 Hermes, OpenClaw, and Grok — including packaging honesty where no proprietary
-format is verified.
+format is verified. Hermes detail: [`docs/hermes.md`](docs/hermes.md).
 
 ## Validate locally
 

@@ -24,6 +24,6 @@
   "_comments": {
     "purpose": "Claude Desktop claude_desktop_config.json is stdio-only. Bridge local HTTP MCP with mcp-remote; do not put a raw url field here.",
     "customers": "Customer Claude Desktop / claude.ai should use Custom Connectors with https://mcp-gateway.rynocrypto.com/registry/btc-insights/ — see docs/hosts.md.",
-    "no_secrets": "No tokens or OAuth client secrets belong in this fixture."
+    "credentials": "Do not embed Authorization headers, OAuth client material, or API keys in this fixture."
   }
 }
