@@ -252,7 +252,7 @@ def _validate_stdio_env(server_name: str, entry: Mapping[str, object]) -> None:
         if _is_denied_env_key(normalized):
             _fail(
                 f"stdio fixture server {server_name} rejects env {key!r} "
-                "(denied: NODE_OPTIONS/LD_PRELOAD/PATH/DYLD_*/npm_config_*)"
+                "(denied environment key)"
             )
 
 
