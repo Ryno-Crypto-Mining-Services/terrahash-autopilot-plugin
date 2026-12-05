@@ -97,6 +97,27 @@ class TestStdioMcpRemotePin(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     v.validate_stdio_entry("l1", _entry("npx", args))
 
+    def test_reject_embedded_chars_in_pin_token(self) -> None:
+        """Copilot r4813394483: do not accept ZWSP/internal space via normalize."""
+        for package in ("mcp-remote\u200b@0.17.4", "mcp-remote @0.17.4"):
+            with self.subTest(package=package):
+                with self.assertRaises(SystemExit):
+                    v.validate_stdio_entry(
+                        "exact",
+                        _entry(
+                            "npx",
+                            ["-y", package, "http://127.0.0.1:1/mcp"],
+                        ),
+                    )
+        # Boundary-only trim: surrounding ASCII whitespace alone is allowed.
+        v.validate_stdio_entry(
+            "trim",
+            _entry(
+                "npx",
+                ["-y", "  mcp-remote@0.17.4  ", "http://127.0.0.1:1/mcp"],
+            ),
+        )
+
     def test_l2_leading_zeros_rejected(self) -> None:
         with self.assertRaises(SystemExit):
             v.validate_stdio_entry(

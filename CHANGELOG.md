@@ -29,6 +29,8 @@ All notable changes to this project are documented in this file.
   `mcp-remote@0.17.4`, reject `--package`/`-p`, shell wrappers/metacharacters,
   case/ZWSP/`npm:`/tarball bypasses, leading-zero versions; pin-check every
   stdio JSON fixture. Unit tests under `tests/`.
+- Exact-token pin compare (boundary trim only); reject embedded ZWSP/spaces
+  instead of normalizing them away (Copilot r4813394483).
 
 ## [0.1.0] — 2026-11 (scaffold)
 

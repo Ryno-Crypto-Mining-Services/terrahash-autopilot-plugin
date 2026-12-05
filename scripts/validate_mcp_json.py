@@ -25,8 +25,8 @@ MCP_REMOTE_PIN_RE = re.compile(
 ALLOWED_COMMANDS = frozenset({"npx"})
 REQUIRED_SERVERS = ("autopilot", "btc-insights")
 REQUIRED_VARS = ("AUTOPILOT_MCP_URL", "BTC_INSIGHTS_MCP_URL")
-# Strip ASCII + common Unicode space / zero-width / BOM before matching.
-_STRIP_CHARS_RE = re.compile(
+# Detection-only: find mcp-remote-related args without accepting altered tokens.
+_DETECT_STRIP_RE = re.compile(
     r"[\s\u00a0\u1680\u2000-\u200f\u2028\u2029\u202f\u205f\u3000\ufeff]+"
 )
 _SHELL_META_RE = re.compile(r"(?:&&|[;&|`$]|\n|\r)")
@@ -47,32 +47,32 @@ def _load_json(path: Path) -> object:
         _fail(f"invalid JSON in {path}: {exc}")
 
 
-def normalize_arg(value: str) -> str:
-    """Collapse whitespace / zero-width chars; casefold package name only."""
-    collapsed = _STRIP_CHARS_RE.sub("", value)
-    if "@" in collapsed:
-        name, _, rest = collapsed.partition("@")
-        return f"{name.casefold()}@{rest}"
-    return collapsed.casefold()
+def boundary_trim(value: str) -> str:
+    """Trim leading/trailing whitespace only — never delete embedded characters."""
+    return value.strip()
 
 
-def _arg_mentions_mcp_remote(raw: str) -> bool:
-    lowered = raw.casefold()
-    collapsed = _STRIP_CHARS_RE.sub("", lowered)
-    return "mcp-remote" in collapsed
+def _detection_key(value: str) -> str:
+    """Collapse spaces/ZWSP for detection only; never used as an accepted pin."""
+    return _DETECT_STRIP_RE.sub("", value).casefold()
 
 
-def _is_disallowed_install_form(raw: str) -> bool:
-    collapsed = _STRIP_CHARS_RE.sub("", raw)
-    lowered = collapsed.casefold()
-    if _PACKAGE_FLAG_RE.match(collapsed):
+def _is_mcp_remote_related(trimmed: str) -> bool:
+    key = _detection_key(trimmed)
+    return "mcp-remote" in key
+
+
+def _is_disallowed_install_form(trimmed: str) -> bool:
+    key = _detection_key(trimmed)
+    if _PACKAGE_FLAG_RE.match(trimmed) or _PACKAGE_FLAG_RE.match(key):
         return True
-    if lowered.startswith("npm:"):
+    if key.startswith("npm:"):
         return True
-    if "mcp-remote" in lowered and (
-        lowered.startswith("http://")
-        or lowered.startswith("https://")
-        or lowered.endswith(".tgz")
+    if "mcp-remote" in key and (
+        key.startswith("http://")
+        or key.startswith("https://")
+        or key.endswith(".tgz")
+        or trimmed.casefold().endswith(".tgz")
     ):
         return True
     return False
@@ -108,7 +108,8 @@ def validate_stdio_entry(server_name: str, entry: Mapping[str, object]) -> None:
                 f"stdio fixture server {server_name} rejects shell metacharacters "
                 f"in args (got {raw!r})"
             )
-        if _is_disallowed_install_form(raw):
+        trimmed = boundary_trim(raw)
+        if _is_disallowed_install_form(trimmed):
             _fail(
                 f"stdio fixture server {server_name} rejects alternate mcp-remote "
                 f"install forms (got {raw!r})"
@@ -121,22 +122,27 @@ def validate_stdio_entry(server_name: str, entry: Mapping[str, object]) -> None:
                 f"stdio fixture server {server_name} rejects --package/-p values "
                 f"(got {raw!r})"
             )
-        if not _arg_mentions_mcp_remote(raw):
+        trimmed = boundary_trim(raw)
+        if not _is_mcp_remote_related(trimmed):
             continue
-        normalized = normalize_arg(raw)
-        package_tokens.append(normalized)
+        # Exact token only — do not delete embedded ZWSP/spaces to force a match.
+        if trimmed != REQUIRED_MCP_REMOTE_PIN:
+            _fail(
+                f"stdio fixture server {server_name} must pin exact "
+                f"{REQUIRED_MCP_REMOTE_PIN} (got {raw!r}; "
+                "embedded whitespace/ZWSP and mutable tags are rejected)"
+            )
+        if not MCP_REMOTE_PIN_RE.fullmatch(trimmed):
+            _fail(
+                f"stdio fixture server {server_name} must pin exact "
+                f"{REQUIRED_MCP_REMOTE_PIN} (got {trimmed!r})"
+            )
+        package_tokens.append(trimmed)
 
     if len(package_tokens) != 1:
         _fail(
             f"stdio fixture server {server_name} must have exactly one mcp-remote "
             f"package token (got {package_tokens!r})"
-        )
-    pin = package_tokens[0]
-    if pin != REQUIRED_MCP_REMOTE_PIN or not MCP_REMOTE_PIN_RE.fullmatch(pin):
-        _fail(
-            f"stdio fixture server {server_name} must pin exact "
-            f"{REQUIRED_MCP_REMOTE_PIN} (got {pin!r}; "
-            "mutable tags like @latest/@next are rejected)"
         )
 
 
