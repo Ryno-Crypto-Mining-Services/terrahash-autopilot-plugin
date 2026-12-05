@@ -10,10 +10,10 @@ shipped in this repository.
 | **Cursor** | Primary | `.cursor-plugin/plugin.json` + `skills/` + `rules/` + `mcp.json` variables |
 | **Claude Desktop / claude.ai** | First-class docs | Remote **Custom Connector** (HTTPS Streamable HTTP); local stdio via `mcp-remote` only |
 | **Claude Code** | Secondary | Copy/submodule `skills/`; follow `AGENTS.md` / `CLAUDE.md` |
-| **ChatGPT** | Docs-only | No TerraHash Actions/GPT package here; treat as remote MCP only if the host supports it |
-| **Hermes** | Docs + skills | MCP client against registry URL; paid x402 is a separate Gate 2 helper |
-| **OpenClaw** | Docs-only | Generic MCP HTTP client notes |
-| **Grok / xAI** | Docs-only | Generic MCP client notes; no proprietary packaging verified |
+| **ChatGPT** | Docs-only research | Manual Custom MCP URL possible; no Agent Plugins / Actions package shipped — [`chatgpt.md`](./chatgpt.md) |
+| **Hermes** | Docs + skills | MCP client against registry URL; paid x402 is a separate Gate 2 helper — [`hermes.md`](./hermes.md) |
+| **OpenClaw** | Docs-only stub | `mcp.servers` Streamable HTTP to registry — [`openclaw.md`](./openclaw.md) |
+| **Grok / xAI** | Docs-only stub | Custom MCP connector URL — [`grok.md`](./grok.md) |
 
 Autopilot Nexus (LibreChat) web UI is **out of MVP** (founder Phase D deferred).
 
@@ -102,18 +102,13 @@ BTC Insights.
 
 ## ChatGPT
 
-**Honest gap:** this repo does not ship a ChatGPT GPT Actions schema, Store
-listing, or OpenAI-proprietary connector package. Cursor’s plugin shape is
-**not** portable to ChatGPT.
+Docs-only packaging research: OpenAI supports **Add custom MCP server** (public
+HTTPS Streamable HTTP/SSE) and a separate **Agent Plugins** package shape that
+is not Cursor’s `.cursor-plugin/`. This repo does **not** invent or submit a
+ChatGPT/Codex plugin package (dual Agent Plugins manifest remains deferred).
 
-If / when the ChatGPT product surface accepts a remote Streamable HTTP MCP URL
-with OAuth comparable to Claude Custom Connectors, use the same BTC Insights
-registry URL from [`endpoints.md`](./endpoints.md). Until that packaging is
-verified in-product, treat ChatGPT as **docs-only** — do not invent an Actions
-OpenAPI wrapper here.
-
-Paid ChatGPT monetization is unrelated to Cursor marketplace and still depends
-on Gate 2 x402 for TerraHash’s paid MCP path.
+Operators may manually point ChatGPT at the BTC Insights registry URL. Full
+notes and non-goals: [`chatgpt.md`](./chatgpt.md).
 
 ---
 
@@ -131,16 +126,16 @@ customer path. ChatGPT/Grok packaging remains docs-only (see sections below).
 
 ## OpenClaw
 
-Docs-only. Point any generic MCP Streamable HTTP client at the registry BTC
-Insights URL. No OpenClaw-specific package is maintained in this repository.
+Docs-only stub: configure `mcp.servers` with Streamable HTTP to the registry.
+No OpenClaw package is maintained here. Details: [`openclaw.md`](./openclaw.md).
 
 ---
 
 ## Grok / xAI
 
-Docs-only. No proprietary Grok/xAI connector package has been verified. If the
-host can attach a remote MCP HTTPS endpoint, use the same registry URL.
-Otherwise treat as out of packaging scope until evidence exists.
+Docs-only stub: Grok Custom MCP / Bring Your Own MCP accepts a public HTTPS
+URL — use the BTC Insights registry path. No Grok store package here. Details:
+[`grok.md`](./grok.md).
 
 ---
 

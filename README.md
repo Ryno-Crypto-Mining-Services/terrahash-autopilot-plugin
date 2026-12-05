@@ -80,9 +80,10 @@ Details: [`docs/protocol-pins.md`](docs/protocol-pins.md).
 
 ## Hosts
 
-See [`docs/hosts.md`](docs/hosts.md) for Cursor, Claude Desktop/Code, ChatGPT,
-Hermes, OpenClaw, and Grok — including packaging honesty where no proprietary
-format is verified. Hermes detail: [`docs/hermes.md`](docs/hermes.md).
+See [`docs/hosts.md`](docs/hosts.md). Detail pages: Hermes
+[`docs/hermes.md`](docs/hermes.md), ChatGPT research
+[`docs/chatgpt.md`](docs/chatgpt.md), Grok [`docs/grok.md`](docs/grok.md),
+OpenClaw [`docs/openclaw.md`](docs/openclaw.md).
 
 ## Validate locally
 

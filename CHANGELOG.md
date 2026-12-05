@@ -13,6 +13,8 @@ All notable changes to this project are documented in this file.
   honesty, OpenClaw docs-only.
 - `docs/hermes.md` + `fixtures/hermes-mcp.example.yaml` — Hermes free OBO
   `mcp_servers` config and Gate 2 paid-path dependency (no settle scripts).
+- `docs/chatgpt.md` — ChatGPT packaging research (Custom MCP vs Agent Plugins;
+  no package invented). Light stubs: `docs/grok.md`, `docs/openclaw.md`.
 
 ### Changed
 

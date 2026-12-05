@@ -23,7 +23,8 @@ Repo-local milestones only (not Autopilot WP numbering).
 - P1: merged (`94abd3c` / PR #1).
 - P2: Claude/Cursor hosts + Hermes notes (client-connectors PR).
 - Paid MCP / CDP Bazaar: depends on Gate 2 (Cloudflare PR #85); not a P2 blocker for free OBO docs.
-- ChatGPT / Grok: remain docs-only until packaging verified (P2 honesty, not invent packages).
+- ChatGPT: packaging research documented (`docs/chatgpt.md`); no Agent Plugins
+  package invented. Grok/OpenClaw: light docs-only stubs.
 
 Alignment: supports founder **Phase C (dual MCP+A2A host connectors)**. Does not
 implement Phase A agents, Phase B x402 settle, or Nexus UI. Does not enable
