@@ -9,7 +9,7 @@ already authorize — it does not invent new DNS.
 | Surface | URL | Status |
 |---|---|---|
 | Registry origin | `https://mcp-gateway.rynocrypto.com` | Canonical public registry |
-| BTC Insights MCP (OBO) | `https://mcp-gateway.rynocrypto.com/registry/btc-insights/` | Live for initialize / tools.list (prefs 2026-11-23) |
+| BTC Insights MCP (OBO) | `https://mcp-gateway.rynocrypto.com/registry/btc-insights/` | Live for initialize / `tools/list` (prefs 2026-11-23) |
 | Keycloak issuer | `https://mcp-gateway.rynocrypto.com/realms/mcp-gateway` | IdP for OBO / client auth |
 
 Set host variable `BTC_INSIGHTS_MCP_URL` to the BTC Insights registry URL above

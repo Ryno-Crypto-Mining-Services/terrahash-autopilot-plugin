@@ -71,7 +71,7 @@ command. Example fixture: `fixtures/claude-desktop.mcp-remote.example.json`.
       "command": "npx",
       "args": [
         "-y",
-        "mcp-remote",
+        "mcp-remote@0.17.4",
         "http://127.0.0.1:18000/mcp",
         "--transport",
         "http-only"
@@ -80,6 +80,9 @@ command. Example fixture: `fixtures/claude-desktop.mcp-remote.example.json`.
   }
 }
 ```
+
+Pin `mcp-remote` to a reviewed version (fixture uses `0.17.4`); do not use an
+unpinned `mcp-remote` / `@latest` in copyable configs.
 
 That path is for operators developing against loopback. Customers use the
 registry Custom Connector URL above.

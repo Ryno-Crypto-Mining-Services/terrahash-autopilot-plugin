@@ -22,6 +22,8 @@ All notable changes to this project are documented in this file.
   BTC Insights registry path; Autopilot remains operator/loopback until listed.
 - Plugin manifest `0.1.1`; variable descriptions cite registry customer URL.
 - `fixtures/mcp.example.json` uses registry URL for BTC Insights.
+- Pin Claude Desktop fixture to `mcp-remote@0.17.4`; document `tools/list`
+  (not `tools.list`) for registry OBO status.
 
 ## [0.1.0] — 2026-11 (scaffold)
 

@@ -95,6 +95,18 @@ def main() -> None:
             )
         if not isinstance(entry.get("command"), str) or not entry["command"]:
             _fail(f"claude-desktop fixture server {name} requires command")
+        args = entry.get("args")
+        if not isinstance(args, list) or not args:
+            _fail(f"claude-desktop fixture server {name} requires args")
+        package_args = [a for a in args if isinstance(a, str) and a.startswith("mcp-remote")]
+        if not package_args:
+            _fail(f"claude-desktop fixture server {name} must invoke mcp-remote")
+        for package_arg in package_args:
+            if "@" not in package_arg[len("mcp-remote") :]:
+                _fail(
+                    f"claude-desktop fixture server {name} must pin mcp-remote "
+                    f"(got {package_arg!r}; expected mcp-remote@<version>)"
+                )
 
     print("OK: mcp.json and plugin.json variables consistent")
 
