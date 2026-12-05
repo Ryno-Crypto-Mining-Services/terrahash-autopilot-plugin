@@ -7,18 +7,30 @@ import json
 import re
 import sys
 from pathlib import Path
+from typing import Iterable, Mapping
 
 ROOT = Path(__file__).resolve().parents[1]
 MCP_JSON = ROOT / "mcp.json"
 PLUGIN_JSON = ROOT / ".cursor-plugin" / "plugin.json"
 EXAMPLE_JSON = ROOT / "fixtures" / "mcp.example.json"
+FIXTURES_DIR = ROOT / "fixtures"
 CLAUDE_REMOTE_JSON = ROOT / "fixtures" / "claude-desktop.mcp-remote.example.json"
 
 PLACEHOLDER_RE = re.compile(r"\$\{([A-Z][A-Z0-9_]*)\}")
-# Exact npm version only — reject mutable tags (latest, next, beta, …).
-MCP_REMOTE_PIN_RE = re.compile(r"^mcp-remote@\d+\.\d+\.\d+$")
+# Exact reviewed pin — no leading zeros, no mutable tags.
+REQUIRED_MCP_REMOTE_PIN = "mcp-remote@0.17.4"
+MCP_REMOTE_PIN_RE = re.compile(
+    r"^mcp-remote@(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$"
+)
+ALLOWED_COMMANDS = frozenset({"npx"})
 REQUIRED_SERVERS = ("autopilot", "btc-insights")
 REQUIRED_VARS = ("AUTOPILOT_MCP_URL", "BTC_INSIGHTS_MCP_URL")
+# Strip ASCII + common Unicode space / zero-width / BOM before matching.
+_STRIP_CHARS_RE = re.compile(
+    r"[\s\u00a0\u1680\u2000-\u200f\u2028\u2029\u202f\u205f\u3000\ufeff]+"
+)
+_SHELL_META_RE = re.compile(r"(?:&&|[;&|`$]|\n|\r)")
+_PACKAGE_FLAG_RE = re.compile(r"^(?:--package(?:=|$)|-p(?:=|$))", re.IGNORECASE)
 
 
 def _fail(message: str) -> None:
@@ -33,6 +45,136 @@ def _load_json(path: Path) -> object:
         _fail(f"missing file: {path}")
     except json.JSONDecodeError as exc:
         _fail(f"invalid JSON in {path}: {exc}")
+
+
+def normalize_arg(value: str) -> str:
+    """Collapse whitespace / zero-width chars; casefold package name only."""
+    collapsed = _STRIP_CHARS_RE.sub("", value)
+    if "@" in collapsed:
+        name, _, rest = collapsed.partition("@")
+        return f"{name.casefold()}@{rest}"
+    return collapsed.casefold()
+
+
+def _arg_mentions_mcp_remote(raw: str) -> bool:
+    lowered = raw.casefold()
+    collapsed = _STRIP_CHARS_RE.sub("", lowered)
+    return "mcp-remote" in collapsed
+
+
+def _is_disallowed_install_form(raw: str) -> bool:
+    collapsed = _STRIP_CHARS_RE.sub("", raw)
+    lowered = collapsed.casefold()
+    if _PACKAGE_FLAG_RE.match(collapsed):
+        return True
+    if lowered.startswith("npm:"):
+        return True
+    if "mcp-remote" in lowered and (
+        lowered.startswith("http://")
+        or lowered.startswith("https://")
+        or lowered.endswith(".tgz")
+    ):
+        return True
+    return False
+
+
+def validate_stdio_entry(server_name: str, entry: Mapping[str, object]) -> None:
+    """Reject mutable / shell-wrapped mcp-remote installs in a stdio MCP entry."""
+    if "url" in entry:
+        _fail(
+            f"stdio fixture server {server_name} must not use url "
+            "(stdio config uses command + mcp-remote)"
+        )
+    command = entry.get("command")
+    if not isinstance(command, str) or not command:
+        _fail(f"stdio fixture server {server_name} requires command")
+    if command not in ALLOWED_COMMANDS:
+        _fail(
+            f"stdio fixture server {server_name} command must be one of "
+            f"{sorted(ALLOWED_COMMANDS)} (got {command!r})"
+        )
+
+    args = entry.get("args")
+    if not isinstance(args, list) or not args:
+        _fail(f"stdio fixture server {server_name} requires args")
+
+    string_args = [a for a in args if isinstance(a, str)]
+    if len(string_args) != len(args):
+        _fail(f"stdio fixture server {server_name} args must be strings")
+
+    for raw in string_args:
+        if _SHELL_META_RE.search(raw):
+            _fail(
+                f"stdio fixture server {server_name} rejects shell metacharacters "
+                f"in args (got {raw!r})"
+            )
+        if _is_disallowed_install_form(raw):
+            _fail(
+                f"stdio fixture server {server_name} rejects alternate mcp-remote "
+                f"install forms (got {raw!r})"
+            )
+
+    package_tokens: list[str] = []
+    for index, raw in enumerate(string_args):
+        if index > 0 and string_args[index - 1] in {"--package", "-p"}:
+            _fail(
+                f"stdio fixture server {server_name} rejects --package/-p values "
+                f"(got {raw!r})"
+            )
+        if not _arg_mentions_mcp_remote(raw):
+            continue
+        normalized = normalize_arg(raw)
+        package_tokens.append(normalized)
+
+    if len(package_tokens) != 1:
+        _fail(
+            f"stdio fixture server {server_name} must have exactly one mcp-remote "
+            f"package token (got {package_tokens!r})"
+        )
+    pin = package_tokens[0]
+    if pin != REQUIRED_MCP_REMOTE_PIN or not MCP_REMOTE_PIN_RE.fullmatch(pin):
+        _fail(
+            f"stdio fixture server {server_name} must pin exact "
+            f"{REQUIRED_MCP_REMOTE_PIN} (got {pin!r}; "
+            "mutable tags like @latest/@next are rejected)"
+        )
+
+
+def _is_stdio_server_entry(entry: object) -> bool:
+    return isinstance(entry, dict) and "command" in entry
+
+
+def discover_stdio_json_fixtures(fixtures_dir: Path) -> list[Path]:
+    """JSON fixtures under fixtures_dir whose mcpServers use stdio command form."""
+    found: list[Path] = []
+    if not fixtures_dir.is_dir():
+        return found
+    for path in sorted(fixtures_dir.glob("*.json")):
+        data = _load_json(path)
+        if not isinstance(data, dict):
+            continue
+        servers = data.get("mcpServers")
+        if not isinstance(servers, dict):
+            continue
+        if any(_is_stdio_server_entry(entry) for entry in servers.values()):
+            found.append(path)
+    return found
+
+
+def validate_stdio_fixtures(fixture_paths: Iterable[Path]) -> None:
+    for path in fixture_paths:
+        data = _load_json(path)
+        if not isinstance(data, dict):
+            _fail(f"{path} must be an object")
+        servers = data.get("mcpServers")
+        if not isinstance(servers, dict) or not servers:
+            _fail(f"{path} mcpServers must be a non-empty object")
+        for name, entry in servers.items():
+            if not _is_stdio_server_entry(entry):
+                continue
+            if not isinstance(entry, dict):
+                _fail(f"{path} server {name} must be an object")
+            validate_stdio_entry(name, entry)
 
 
 def main() -> None:
@@ -81,35 +223,10 @@ def main() -> None:
     if not isinstance(example, dict) or "mcpServers" not in example:
         _fail("fixtures/mcp.example.json must contain mcpServers")
 
-    claude_remote = _load_json(CLAUDE_REMOTE_JSON)
-    if not isinstance(claude_remote, dict):
-        _fail("fixtures/claude-desktop.mcp-remote.example.json must be an object")
-    claude_servers = claude_remote.get("mcpServers")
-    if not isinstance(claude_servers, dict) or not claude_servers:
-        _fail("claude-desktop.mcp-remote.example.json mcpServers must be a non-empty object")
-    for name, entry in claude_servers.items():
-        if not isinstance(entry, dict):
-            _fail(f"claude-desktop fixture server {name} must be an object")
-        if "url" in entry:
-            _fail(
-                f"claude-desktop fixture server {name} must not use url "
-                "(Desktop config is stdio-only; use command + mcp-remote)"
-            )
-        if not isinstance(entry.get("command"), str) or not entry["command"]:
-            _fail(f"claude-desktop fixture server {name} requires command")
-        args = entry.get("args")
-        if not isinstance(args, list) or not args:
-            _fail(f"claude-desktop fixture server {name} requires args")
-        package_args = [a for a in args if isinstance(a, str) and a.startswith("mcp-remote")]
-        if not package_args:
-            _fail(f"claude-desktop fixture server {name} must invoke mcp-remote")
-        for package_arg in package_args:
-            if not MCP_REMOTE_PIN_RE.fullmatch(package_arg):
-                _fail(
-                    f"claude-desktop fixture server {name} must pin exact "
-                    f"mcp-remote@x.y.z (got {package_arg!r}; "
-                    "mutable tags like @latest/@next are rejected)"
-                )
+    stdio_fixtures = discover_stdio_json_fixtures(FIXTURES_DIR)
+    if CLAUDE_REMOTE_JSON not in stdio_fixtures:
+        _fail("expected Claude Desktop mcp-remote fixture among stdio fixtures")
+    validate_stdio_fixtures(stdio_fixtures)
 
     print("OK: mcp.json and plugin.json variables consistent")
 

@@ -25,6 +25,10 @@ All notable changes to this project are documented in this file.
 - Pin Claude Desktop fixture to `mcp-remote@0.17.4`; document `tools/list`
   (not `tools.list`) for registry OBO status.
 - Validator requires exact `mcp-remote@x.y.z` (rejects `@latest` / `@next`).
+- Harden mcp-remote pin rules (AppSec C1/C2/L1–L5): `npx` only, exact
+  `mcp-remote@0.17.4`, reject `--package`/`-p`, shell wrappers/metacharacters,
+  case/ZWSP/`npm:`/tarball bypasses, leading-zero versions; pin-check every
+  stdio JSON fixture. Unit tests under `tests/`.
 
 ## [0.1.0] — 2026-11 (scaffold)
 
