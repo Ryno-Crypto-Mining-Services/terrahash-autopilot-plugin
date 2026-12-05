@@ -15,6 +15,8 @@ EXAMPLE_JSON = ROOT / "fixtures" / "mcp.example.json"
 CLAUDE_REMOTE_JSON = ROOT / "fixtures" / "claude-desktop.mcp-remote.example.json"
 
 PLACEHOLDER_RE = re.compile(r"\$\{([A-Z][A-Z0-9_]*)\}")
+# Exact npm version only — reject mutable tags (latest, next, beta, …).
+MCP_REMOTE_PIN_RE = re.compile(r"^mcp-remote@\d+\.\d+\.\d+$")
 REQUIRED_SERVERS = ("autopilot", "btc-insights")
 REQUIRED_VARS = ("AUTOPILOT_MCP_URL", "BTC_INSIGHTS_MCP_URL")
 
@@ -102,10 +104,11 @@ def main() -> None:
         if not package_args:
             _fail(f"claude-desktop fixture server {name} must invoke mcp-remote")
         for package_arg in package_args:
-            if "@" not in package_arg[len("mcp-remote") :]:
+            if not MCP_REMOTE_PIN_RE.fullmatch(package_arg):
                 _fail(
-                    f"claude-desktop fixture server {name} must pin mcp-remote "
-                    f"(got {package_arg!r}; expected mcp-remote@<version>)"
+                    f"claude-desktop fixture server {name} must pin exact "
+                    f"mcp-remote@x.y.z (got {package_arg!r}; "
+                    "mutable tags like @latest/@next are rejected)"
                 )
 
     print("OK: mcp.json and plugin.json variables consistent")

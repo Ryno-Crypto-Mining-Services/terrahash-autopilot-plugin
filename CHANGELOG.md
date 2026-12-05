@@ -24,6 +24,7 @@ All notable changes to this project are documented in this file.
 - `fixtures/mcp.example.json` uses registry URL for BTC Insights.
 - Pin Claude Desktop fixture to `mcp-remote@0.17.4`; document `tools/list`
   (not `tools.list`) for registry OBO status.
+- Validator requires exact `mcp-remote@x.y.z` (rejects `@latest` / `@next`).
 
 ## [0.1.0] — 2026-11 (scaffold)
 
