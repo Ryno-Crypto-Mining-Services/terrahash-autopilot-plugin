@@ -13,11 +13,17 @@ Repo-local milestones only (not Autopilot WP numbering).
 |---|---|---|
 | **P0 — Evidence baseline** | Record target + upstream SHAs; proposal approved | Elvis approval recorded |
 | **P1 — Scaffold merge** | Files per proposal §4–§5; CI green on validators | Public `main` installable as Cursor plugin with placeholders; README honesty |
-| **P2 — Host docs hardening** | Expand `docs/hosts.md` for Claude/ChatGPT/Hermes/OpenClaw/Grok using verified MCP/A2A client patterns only | No invented FQDNs; Tailscale pattern as operator-private |
+| **P2 — Host docs hardening** | Expand `docs/hosts.md` + `docs/endpoints.md`; Claude Custom Connector + mcp-remote fixtures; ChatGPT/Grok/Hermes/OpenClaw honesty | Customer registry URL documented; Tailscale operator-only; no invented FQDNs |
 | **P3 — Skill coverage ratchet** | Add skills only when upstream tools are stable and host-useful | Each skill cites catalog/tool id + upstream SHA; validator allowlist updated |
-| **P4 — Endpoint binding** | Replace placeholders when approved FQDNs / Tunnel / Access exist | Variables documented; no unpaid origin bypass |
+| **P4 — Endpoint binding** | Autopilot public registry path when listed; keep BTC Insights registry as customer default | Variables documented; no unpaid origin bypass; Gate 2 paid path called out |
 | **P5 — Distribution** | Marketplace / dual Agent Plugin manifest / release tags | Explicit Elvis go |
 
+**Status notes**
+
+- P1: merged (`94abd3c` / PR #1).
+- P2: in progress (client-connectors hosts/endpoints/fixtures slice).
+- Paid MCP / CDP Bazaar: depends on Gate 2 (Cloudflare PR #85); not a P2 blocker for free OBO docs.
+
 Alignment: supports founder **Phase C (dual MCP+A2A host connectors)**. Does not
-implement Phase A agents, Phase B x402, or Nexus UI. Does not enable ans-registry
-Helm or registry publication from this repository.
+implement Phase A agents, Phase B x402 settle, or Nexus UI. Does not enable
+ans-registry Helm or Official Registry publish from this repository.

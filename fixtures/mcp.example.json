@@ -4,12 +4,14 @@
       "url": "http://127.0.0.1:18100/mcp"
     },
     "btc-insights": {
-      "url": "http://127.0.0.1:18000/mcp"
+      "url": "https://mcp-gateway.rynocrypto.com/registry/btc-insights/"
     }
   },
   "_comments": {
-    "loopback": "Local Autopilot MCP defaults to 127.0.0.1:18100/mcp; BTC Insights port is operator-chosen.",
-    "tailscale_pattern": "Operators on an enrolled Tailscale mesh may use MagicDNS patterns such as http://terrahash-autopilot-mcp.<tailnet>:18100/mcp — not a claimed live host in this repository.",
-    "no_public_fqdn": "This fixture must not invent public Cloudflare or internet FQDNs."
+    "customer_btc_insights": "Preferred customer URL is the public mcp-gateway-registry OBO path for BTC Insights.",
+    "autopilot": "Autopilot MCP remains operator/loopback until a public registry listing is approved (artifacts publishable: false).",
+    "loopback_debug": "Local Autopilot MCP defaults to 127.0.0.1:18100/mcp; BTC Insights local port is operator-chosen if not using registry.",
+    "tailscale_pattern": "Operators on an enrolled Tailscale mesh may use MagicDNS patterns such as http://terrahash-autopilot-mcp.<tailnet>:18100/mcp — customers never Tailscale.",
+    "paid_path": "x402 paid MCP session sale depends on Gate 2; this fixture is the free OBO / operator path only."
   }
 }

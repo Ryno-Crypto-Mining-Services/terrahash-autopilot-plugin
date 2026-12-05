@@ -2,7 +2,24 @@
 
 All notable changes to this project are documented in this file.
 
-## [0.1.0] — Unreleased
+## [0.1.1] — Unreleased
+
+### Added
+
+- `docs/endpoints.md` — customer mcp-gateway-registry URLs vs operator loopback/Tailscale.
+- Claude Desktop fixtures: `fixtures/claude-desktop.mcp-remote.example.json`,
+  `fixtures/claude-custom-connector.example.md`.
+- Host matrix expansion for Claude Custom Connectors, ChatGPT/Grok packaging
+  honesty, Hermes Gate 2 paid-path note, OpenClaw docs-only.
+
+### Changed
+
+- `docs/hosts.md`, README, skills, AGENTS/CLAUDE mirrors — document approved
+  BTC Insights registry path; Autopilot remains operator/loopback until listed.
+- Plugin manifest `0.1.1`; variable descriptions cite registry customer URL.
+- `fixtures/mcp.example.json` uses registry URL for BTC Insights.
+
+## [0.1.0] — 2026-11 (scaffold)
 
 ### Added
 

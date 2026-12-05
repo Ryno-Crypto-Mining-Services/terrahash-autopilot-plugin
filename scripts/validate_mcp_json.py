@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MCP_JSON = ROOT / "mcp.json"
 PLUGIN_JSON = ROOT / ".cursor-plugin" / "plugin.json"
 EXAMPLE_JSON = ROOT / "fixtures" / "mcp.example.json"
+CLAUDE_REMOTE_JSON = ROOT / "fixtures" / "claude-desktop.mcp-remote.example.json"
 
 PLACEHOLDER_RE = re.compile(r"\$\{([A-Z][A-Z0-9_]*)\}")
 REQUIRED_SERVERS = ("autopilot", "btc-insights")
@@ -77,6 +78,23 @@ def main() -> None:
 
     if not isinstance(example, dict) or "mcpServers" not in example:
         _fail("fixtures/mcp.example.json must contain mcpServers")
+
+    claude_remote = _load_json(CLAUDE_REMOTE_JSON)
+    if not isinstance(claude_remote, dict):
+        _fail("fixtures/claude-desktop.mcp-remote.example.json must be an object")
+    claude_servers = claude_remote.get("mcpServers")
+    if not isinstance(claude_servers, dict) or not claude_servers:
+        _fail("claude-desktop.mcp-remote.example.json mcpServers must be a non-empty object")
+    for name, entry in claude_servers.items():
+        if not isinstance(entry, dict):
+            _fail(f"claude-desktop fixture server {name} must be an object")
+        if "url" in entry:
+            _fail(
+                f"claude-desktop fixture server {name} must not use url "
+                "(Desktop config is stdio-only; use command + mcp-remote)"
+            )
+        if not isinstance(entry.get("command"), str) or not entry["command"]:
+            _fail(f"claude-desktop fixture server {name} requires command")
 
     print("OK: mcp.json and plugin.json variables consistent")
 

@@ -21,7 +21,10 @@ The machine-readable source of truth remains Autopilot
 
 Publication gate from Autopilot pins: **`publishable: false`**.
 
-This plugin must not claim public catalog publication or invent registry DNS.
+This plugin must not claim Official MCP Registry / Glama / Docker catalog
+publication. Customer discovery uses Project-approved mcp-gateway-registry
+HTTPS (`docs/endpoints.md`); that is distinct from flipping Autopilot
+`publishable: true` artifacts.
 
 ## Tool allowlist used by validators
 

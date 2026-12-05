@@ -35,12 +35,16 @@ Protocol pins: MCP `2025-06-18`, A2A `0.3.0`, `publishable: false`. See
    skill or prompt as authorization.
 2. **Read-only Phase 1.** No miner/pool writes, trading, withdrawals, payment
    routes, `publish_agent_card`, or shell-as-product tools via this plugin.
-3. **Placeholders only for URLs.** Use `${AUTOPILOT_MCP_URL}` /
-   `${BTC_INSIGHTS_MCP_URL}`. Document loopback and Tailscale MagicDNS
-   **patterns**; never invent public hostnames.
-4. **Evidence over assumption.** Do not claim public connectivity, marketplace
-   readiness, BTC Insights A2A wire support, or live endpoints you did not
-   verify.
+3. **URL variables + approved endpoints.** Use `${AUTOPILOT_MCP_URL}` /
+   `${BTC_INSIGHTS_MCP_URL}` in `mcp.json`. Document loopback and Tailscale
+   MagicDNS **patterns** for operators. The only public customer hostname this
+   plugin may document is the Project-approved registry
+   `mcp-gateway.rynocrypto.com` (see `docs/endpoints.md`). Do not invent other
+   FQDNs. Customers never Tailscale.
+4. **Evidence over assumption.** Do not claim marketplace readiness, BTC
+   Insights A2A wire support, Autopilot public listing, or paid x402 readiness
+   without evidence. BTC Insights OBO via the public registry may be documented
+   when Project prefs record it live.
 5. **Upstream wins.** If a skill disagrees with Autopilot or BTC Insights
    source/tests, fix the skill — do not relax the skill to “paper over” drift.
 6. **Minimal allowlists.** Validators may pin tool ids; do not vendor full

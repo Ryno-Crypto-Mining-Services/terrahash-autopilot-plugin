@@ -27,11 +27,12 @@ results and must not relabel demo data as live market truth.
 
 Do not invent public FQDNs. Document:
 
-- Loopback examples (`127.0.0.1`)
-- Tailscale MagicDNS **patterns** for enrolled operators
+- Approved customer registry URLs in [`endpoints.md`](./endpoints.md)
+  (`mcp-gateway.rynocrypto.com` only when Project-authorized)
+- Loopback examples (`127.0.0.1`) for local development
+- Tailscale MagicDNS **patterns** for enrolled operators (never customers)
 
-Public Cloudflare / internet hostnames remain out of scope until separately
-named and approved.
+Paid x402 MCP settle is Gate 2 work — do not document unpaid origin bypass.
 
 ## Read-only Phase 1
 
