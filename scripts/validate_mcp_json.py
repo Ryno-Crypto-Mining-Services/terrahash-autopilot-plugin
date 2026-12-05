@@ -37,7 +37,7 @@ _SHELL_META_RE = re.compile(r"(?:&&|[;&|`$]|\n|\r)")
 _PACKAGE_FLAG_RE = re.compile(r"^(?:--package(?:=|$)|-p(?:=|$))", re.IGNORECASE)
 # Percent-encoding (%HH); decode before residual-% / bang checks (C2: %25HOST%25).
 _HEX_PERCENT_RE = re.compile(r"%[0-9A-Fa-f]{2}")
-# Two-hex Windows %AB% is ambiguous with encoding; reject outside query/fragment.
+# Two-hex Windows %AB% is ambiguous with encoding; reject in host/query only.
 _AMBIGUOUS_HEX_ENV_RE = re.compile(r"%[0-9A-Fa-f]{2}%")
 _BANG_ENV_RE = re.compile(r"![A-Za-z0-9_][A-Za-z0-9_.-]*!")
 _UNCLOSED_BANG_RE = re.compile(r"![A-Za-z0-9_]")
@@ -202,18 +202,39 @@ def _percent_decode_hex(url: str) -> str:
     return decoded
 
 
-def _has_ambiguous_hex_env_placeholder(url: str) -> bool:
-    """True for %HH% outside query/fragment (Windows two-hex var vs encoding).
+def _url_authority_path_query(url: str) -> tuple[str, str, str]:
+    """Split http(s) URL into authority, path, and query/fragment (best-effort)."""
+    rest = url.split("://", 1)[1] if "://" in url else url
+    authority = rest
+    path = ""
+    query = ""
+    if "/" in rest:
+        authority, after = rest.split("/", 1)
+        path = "/" + after
+        for sep in ("?", "#"):
+            if sep in path:
+                path, _, tail = path.partition(sep)
+                query = sep + tail
+                break
+        return authority, path, query
+    for sep in ("?", "#"):
+        if sep in rest:
+            authority, _, tail = rest.partition(sep)
+            return authority, "", sep + tail
+    return authority, path, query
 
-    Host forms like %AB%CD decode to no residual %; query C1 cases (%20%21)
-    remain allowed when they appear after ? or #.
+
+def _has_ambiguous_hex_env_placeholder(url: str) -> bool:
+    """True for %HH% in host or query (Windows two-hex var vs encoding).
+
+    Path may contain legitimate consecutive encodings (C1). Host %AB%CD and
+    query ?q=%AB%CD are rejected before decode.
     """
-    for match in _AMBIGUOUS_HEX_ENV_RE.finditer(url):
-        prefix = url[: match.start()]
-        if "?" in prefix or "#" in prefix:
-            continue
-        return True
-    return False
+    authority, _path, query = _url_authority_path_query(url)
+    return bool(
+        _AMBIGUOUS_HEX_ENV_RE.search(authority)
+        or _AMBIGUOUS_HEX_ENV_RE.search(query)
+    )
 
 
 def _url_has_env_placeholder(url: str) -> bool:
@@ -221,8 +242,8 @@ def _url_has_env_placeholder(url: str) -> bool:
 
     Decode (not scrub) so %25HOST%25 → %HOST% still fails. Closed !VAR! is
     checked on raw+decoded (%21HOST%21). Unclosed !VAR is raw-only so path
-    encodings like %21docs are not false positives. Ambiguous %HH% outside
-    query/fragment is rejected before decode.
+    encodings like %21docs are not false positives. Ambiguous %HH% in host
+    or query is rejected before decode; path encodings are C1-allowed.
     """
     if _has_ambiguous_hex_env_placeholder(url):
         return True

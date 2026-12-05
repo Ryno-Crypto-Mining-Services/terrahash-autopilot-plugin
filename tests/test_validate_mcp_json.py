@@ -183,17 +183,32 @@ class TestStdioMcpRemotePin(unittest.TestCase):
                     )
 
     def test_c1_allow_percent_encoded_urls(self) -> None:
-        """C1: legitimate %HH encodings must not be treated as %NAME%."""
+        """C1: legitimate %HH encodings in path must not be treated as %NAME%."""
         for url in (
-            "http://127.0.0.1:18000/mcp?q=%20%21",
-            "http://127.0.0.1:18000/mcp?q=%C3%A9",
-            "http://127.0.0.1:18000/mcp?q=%A0%B0",
+            "http://127.0.0.1:18000/%20%21",
+            "http://127.0.0.1:18000/%C3%A9",
+            "http://127.0.0.1:18000/%A0%B0",
         ):
             with self.subTest(url=url):
                 v.validate_stdio_entry(
                     "c1-pct",
                     _entry("npx", ["-y", "mcp-remote@0.17.4", url]),
                 )
+
+    def test_reject_ambiguous_hex_env_in_query(self) -> None:
+        """Copilot r4813572630: query %AB%CD must not bypass via ? exemption."""
+        with self.assertRaises(SystemExit):
+            v.validate_stdio_entry(
+                "q-hex2",
+                _entry(
+                    "npx",
+                    [
+                        "-y",
+                        "mcp-remote@0.17.4",
+                        "http://127.0.0.1:18000/mcp?q=%AB%CD",
+                    ],
+                ),
+            )
 
     def test_reject_hex_leading_percent_env(self) -> None:
         """Copilot r4813496453: scrubbing %HH must not hide %A0HOST% / %ABCD%."""
