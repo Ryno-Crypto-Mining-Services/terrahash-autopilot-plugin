@@ -54,5 +54,5 @@ table.
 
 ## Related MCP artifacts
 
-- Host config: root `mcp.json` → server `btc-insights` → `${BTC_INSIGHTS_MCP_URL}`
+- Host config: this plugin's `mcp.json` → server `btc-insights` → `${BTC_INSIGHTS_MCP_URL}`
 - Upstream catalog: `src/btc_insights_mcp_server/catalog.yaml`

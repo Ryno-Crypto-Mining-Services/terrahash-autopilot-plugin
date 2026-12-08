@@ -2,8 +2,9 @@
 
 ## Supported versions
 
-This repository publishes guidance and Cursor plugin assets only (no network
-server). Treat the default branch as the supported surface.
+This repository publishes guidance, the Cursor plugin, and the direct MCP
+client `autopilot-plugin` (no network server). The client does not log tokens.
+Treat the default branch as the supported surface.
 
 ## Reporting a vulnerability
 

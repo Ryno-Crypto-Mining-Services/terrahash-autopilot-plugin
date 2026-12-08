@@ -20,7 +20,8 @@ results and must not relabel demo data as live market truth.
 
 - No secrets in git. `.env` is gitignored.
 - Plugin variables declare names only; values are set in the host dashboard.
-- `mcp.json` uses `${AUTOPILOT_MCP_URL}` and `${BTC_INSIGHTS_MCP_URL}` only.
+- `plugins/terrahash-autopilot/mcp.json` uses `${AUTOPILOT_MCP_URL}` and `${BTC_INSIGHTS_MCP_URL}` only.
+- `autopilot-plugin` config stores environment variable names. Bearer values are not written to logs or error messages.
 - CI runs `detect-secrets` against `.secrets.baseline`.
 
 ## Endpoints

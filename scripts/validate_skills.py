@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILLS_DIR = ROOT / "skills"
+SKILLS_DIR = ROOT / "plugins" / "terrahash-autopilot" / "skills"
 
 REQUIRED_SKILLS = (
     "connect-autopilot-mcp",
