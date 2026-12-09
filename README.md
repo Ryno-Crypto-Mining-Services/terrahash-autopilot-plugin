@@ -17,7 +17,7 @@ Helm chart, or a listing on cursor.com/marketplace.
 | `.cursor-plugin/marketplace.json` | Plugin store index. Lists `terrahash-autopilot`. |
 | `plugins/terrahash-autopilot/` | The plugin the store points at: skills, rule, `mcp.json` placeholders, and the Python client |
 | `plugins/terrahash-autopilot/.cursor-plugin/plugin.json` | Cursor Plugin manifest + URL variables |
-| `docs/` | Host matrix, security/provenance, protocol pin mirror |
+| `docs/` | Host matrix, security/provenance, protocol pins, x402 wallet |
 | `scripts/validate_*.py` | Structure, JSON, pin, and store-index gates |
 
 ## What this is not
@@ -72,6 +72,88 @@ Example filled config (loopback / patterns only):
 Tailscale operators may use MagicDNS **patterns** such as
 `http://terrahash-autopilot-mcp.<tailnet>:18100/mcp`. This README does not claim
 a live host or public Cloudflare FQDN.
+
+## Agent prompt
+
+Copy this prompt into the host agent. It installs this repository's client,
+connects directly to Autopilot MCP and BTC Insights MCP, or does both. It
+contains URL placeholders only. It has no bearer token, no `Authorization`
+header, and no secret value.
+
+```text
+Connect this host to TerraHash Autopilot MCP and BTC Insights MCP from
+https://github.com/Ryno-Crypto-Mining-Services/terrahash-autopilot-plugin.
+Skills in that repository are guidance. They are not authorization.
+
+Keep every service URL as a placeholder the operator fills in their own
+environment. Do not write bearer tokens, Authorization headers, API keys,
+private keys, or other secret values into files, prompts, logs, or generated
+config.
+
+Install the client:
+
+python3 -m pip install "git+https://github.com/Ryno-Crypto-Mining-Services/terrahash-autopilot-plugin.git#subdirectory=plugins/terrahash-autopilot"
+autopilot-plugin --help
+
+Speak MCP revision 2025-06-18 only. If a server answers with any other
+revision, stop. Do not retry on another revision.
+
+Use either path, or both. autopilot-plugin is the client that enforces
+2025-06-18. A host MCP entry is a URL pointer.
+
+Path A — direct client:
+
+autopilot-plugin init
+autopilot-plugin init --mcp-json servers.json
+
+init writes autopilot-plugin.yaml with environment variable names and
+protocol "2025-06-18". It does not write secret values. servers.json must
+stay in this shape and must not gain headers:
+
+{
+  "mcpServers": {
+    "autopilot": { "url": "${AUTOPILOT_MCP_URL}" },
+    "btc-insights": { "url": "${BTC_INSIGHTS_MCP_URL}" }
+  }
+}
+
+The operator sets these outside this prompt: AUTOPILOT_TENANT_ID,
+AUTOPILOT_MCP_URL, BTC_INSIGHTS_MCP_URL, and, when BTC Insights HTTP is in
+use, the variable named BTC_INSIGHTS_MCP_TOKEN. Leave that value out of the
+prompt, the yaml, and servers.json. Autopilot's URL must be loopback
+(127.0.0.1, ::1, or localhost) until that server has a per-request
+credential. Do not invent a public hostname. Then run:
+
+autopilot-plugin doctor
+autopilot-plugin list-services
+
+Path B — Cursor plugin from the same repository:
+
+Import https://github.com/Ryno-Crypto-Mining-Services/terrahash-autopilot-plugin
+under Dashboard → Plugins & MCPs → Team marketplaces → Import from a
+repository, then install terrahash-autopilot. Without a team marketplace,
+copy plugins/terrahash-autopilot to ~/.cursor/plugins/local/terrahash-autopilot
+and reload. Under Plugins → Configure, set AUTOPILOT_MCP_URL and
+BTC_INSIGHTS_MCP_URL. Leave the plugin mcp.json on those ${...} placeholders.
+
+x402 is detect-and-stop. If a call returns HTTP 402 or the code
+payment_required, stop. Never auto-pay. Never move funds. Never sign a
+payment. Never log tokens or keys. Do not call a wallet to finish the
+request. Read docs/x402-wallet.md in this repository before adding any
+wallet MCP. Wallet MCP is not a payment path for this client.
+
+Stay on the read-only tools this client allowlists. Do not call miner, pool,
+trade, withdrawal, treasury, or shell tools.
+```
+
+## x402 wallet
+
+This client keeps x402 as **detect-and-stop**. HTTP 402 becomes
+`payment_required` and the call ends. **Never auto-pay. Never move funds.
+Never log tokens or keys.**
+
+What an x402-capable wallet needs, and how to add the Coinbase Wallet MCP
+server, is in [`docs/x402-wallet.md`](docs/x402-wallet.md).
 
 ## Skills (MVP)
 
