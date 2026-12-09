@@ -1,7 +1,7 @@
 [project]
 name = "terrahash-autopilot-plugin-tooling"
 version = "0.1.0"
-description = "Tooling-only validators for the TerraHash Autopilot Cursor plugin (no runtime package)."
+description = "Validators for the TerraHash Autopilot Cursor plugin. The installable client is plugins/terrahash-autopilot."
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "Apache-2.0" }

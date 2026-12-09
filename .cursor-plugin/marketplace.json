@@ -1,0 +1,18 @@
+{
+  "name": "terrahash-autopilot",
+  "owner": {
+    "name": "Ryno Crypto Mining Services"
+  },
+  "metadata": {
+    "description": "Official TerraHash Autopilot host connector and direct MCP client.",
+    "version": "0.1.0",
+    "pluginRoot": "plugins"
+  },
+  "plugins": [
+    {
+      "name": "terrahash-autopilot",
+      "source": "terrahash-autopilot",
+      "description": "Direct MCP client (autopilot-plugin) and host skills for Autopilot and BTC Insights. Negotiates MCP 2025-06-18 only. URL placeholders, no secrets."
+    }
+  ]
+}

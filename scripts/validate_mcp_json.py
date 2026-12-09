@@ -9,9 +9,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MCP_JSON = ROOT / "mcp.json"
-PLUGIN_JSON = ROOT / ".cursor-plugin" / "plugin.json"
-EXAMPLE_JSON = ROOT / "fixtures" / "mcp.example.json"
+PLUGIN_ROOT = ROOT / "plugins" / "terrahash-autopilot"
+MCP_JSON = PLUGIN_ROOT / "mcp.json"
+PLUGIN_JSON = PLUGIN_ROOT / ".cursor-plugin" / "plugin.json"
+EXAMPLE_JSON = PLUGIN_ROOT / "fixtures" / "mcp.example.json"
 
 PLACEHOLDER_RE = re.compile(r"\$\{([A-Z][A-Z0-9_]*)\}")
 REQUIRED_SERVERS = ("autopilot", "btc-insights")

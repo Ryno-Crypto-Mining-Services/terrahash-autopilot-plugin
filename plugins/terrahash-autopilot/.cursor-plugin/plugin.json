@@ -1,7 +1,7 @@
 {
   "name": "terrahash-autopilot",
   "version": "0.1.0",
-  "description": "Host connector skills and MCP config for TerraHash Autopilot and BTC Insights (read-only; placeholders only).",
+  "description": "Host connector and direct MCP client for TerraHash Autopilot and BTC Insights. Negotiates MCP 2025-06-18 only. Read-only; URL placeholders; no secrets.",
   "author": {
     "name": "Ryno Crypto Mining Services"
   },
