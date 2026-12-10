@@ -32,6 +32,7 @@ Upstream shape reference: [Connect MCP servers](https://docs.openclaw.ai/tools/m
 
 - Customers never Tailscale; use the public registry URL above.
 - Autopilot MCP stays operator/loopback until publicly listed.
-- Paid x402 is Gate 2 — not implemented by adding an OpenClaw MCP entry.
+- Paid MCP is documented in `docs/production-endpoints.md`. Adding an OpenClaw
+  MCP entry does not pay.
 - OpenClaw can also *serve* as an MCP server (`openclaw mcp serve`); that is
   unrelated to connecting *to* TerraHash and is out of scope for this plugin.

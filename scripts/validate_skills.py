@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILLS_DIR = ROOT / "skills"
+SKILLS_DIR = ROOT / "plugins" / "terrahash-autopilot" / "skills"
 
 REQUIRED_SKILLS = (
     "connect-autopilot-mcp",
@@ -27,6 +27,7 @@ ALLOWED_TOOL_IDS = frozenset(
         "get_hashprice",
         "get_hashprice_volatility",
         "get_network_overview",
+        "get_network_hashrate",
     }
 )
 

@@ -2,8 +2,9 @@
 
 ## Supported versions
 
-This repository publishes guidance and Cursor plugin assets only (no network
-server). Treat the default branch as the supported surface.
+This repository publishes guidance, the Cursor plugin, and the direct MCP
+client `autopilot-plugin` (no network server). The client does not log tokens.
+Treat the default branch as the supported surface.
 
 ## Reporting a vulnerability
 
@@ -18,4 +19,4 @@ exploit detail. Do not invent an email contact in this file.
 - Skills and prompts are **not** authorization. Upstream Autopilot / BTC Insights
   enforce policy server-side.
 - Never commit `.env` files, API keys, tokens, or private endpoint credentials.
-- MCP URLs in-repo are placeholders or documented patterns only.
+- MCP URLs in shipped config are placeholders; verified production hostnames are documented in `docs/production-endpoints.md` only (no secrets, no unpaid origin bypass).

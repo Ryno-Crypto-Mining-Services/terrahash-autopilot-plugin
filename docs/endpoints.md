@@ -24,12 +24,15 @@ for customer-facing Claude / Cursor / generic MCP clients.
 | BTC Insights loopback | `http://127.0.0.1:18000/mcp` | Operator-chosen local port in fixtures |
 | Tailscale MagicDNS pattern | `http://terrahash-autopilot-mcp.<tailnet>:18100/mcp` | Enrolled operators only; **customers never Tailscale** |
 
-## Not customer MCP product URLs
+## Paid MCP (verified)
 
-Do not point host MCP clients at Worker URLs, Nexus origin, or Tailscale as the
-primary discovery path. x402 Workers advertise/settle through the registry plane;
-paid session sale depends on Gate 2 (Cloudflare) work and is **not** claimed
-ready by this plugin.
+Paid BTC Insights MCP is the public x402 path. Canonical host, Exact challenge,
+and tool-call shape live in
+[`production-endpoints.md`](./production-endpoints.md).
+
+`autopilot-plugin` stops on HTTP 402. This repository does not settle, sign,
+or auto-pay, and it does not document an unpaid origin bypass. Do not point
+ordinary host MCP clients at Nexus origin or Tailscale as the customer path.
 
 ## Autopilot MCP / A2A public listing
 
@@ -38,10 +41,5 @@ claim a public Autopilot MCP or A2A Custom Connector URL until Elvis approves a
 listed registry path. Keep `AUTOPILOT_MCP_URL` as an operator-supplied variable
 (loopback / private) until then.
 
-## Paid path dependency
-
-Revenue MCP (x402 session → registry → BTC Insights) depends on Gate 2 paid
-settle (Project Cloudflare PR #85 and related). Free OBO connector documentation
-does **not** wait on Gate 2. Do not document unpaid origin bypass.
-
-Hermes-specific free vs paid split: [`hermes.md`](./hermes.md).
+Hermes free vs paid split: [`hermes.md`](./hermes.md). The client still does
+not pay.

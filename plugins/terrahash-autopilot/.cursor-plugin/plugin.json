@@ -1,7 +1,7 @@
 {
   "name": "terrahash-autopilot",
-  "version": "0.1.1",
-  "description": "Host connector skills and MCP config for TerraHash Autopilot and BTC Insights (read-only; registry customer path documented).",
+  "version": "0.1.0",
+  "description": "Host connector and direct MCP client for TerraHash Autopilot and BTC Insights. Negotiates MCP 2025-06-18 only. Read-only; URL placeholders; no secrets.",
   "author": {
     "name": "Ryno Crypto Mining Services"
   },
@@ -23,12 +23,12 @@
       "AUTOPILOT_MCP_URL": {
         "type": "string",
         "title": "Autopilot MCP URL",
-        "description": "HTTP MCP URL for Autopilot. Prefer loopback (http://127.0.0.1:18100/mcp) until a public registry listing is approved."
+        "description": "HTTP MCP base URL for Autopilot (e.g. http://127.0.0.1:18100/mcp for local demos). Shipped config keeps a placeholder only."
       },
       "BTC_INSIGHTS_MCP_URL": {
         "type": "string",
         "title": "BTC Insights MCP URL",
-        "description": "HTTP MCP URL for BTC Insights. Customer path: https://mcp-gateway.rynocrypto.com/registry/btc-insights/"
+        "description": "HTTP MCP base URL for BTC Insights. Production free/OBO registry path is https://mcp-gateway.rynocrypto.com/registry/btc-insights/; paid MCP is via https://x402.rynocrypto.com/v1/paid/mcp/btc-insights. Shipped config keeps a placeholder only."
       }
     },
     "required": ["AUTOPILOT_MCP_URL", "BTC_INSIGHTS_MCP_URL"]

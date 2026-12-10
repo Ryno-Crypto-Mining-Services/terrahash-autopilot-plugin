@@ -26,7 +26,7 @@ verified tool surface. Do not stand up a second MCP server in this plugin repo.
 ## Prerequisites
 
 - Autopilot MCP is reachable on an **operator-supplied** URL.
-- Plugin / host variable `AUTOPILOT_MCP_URL` is set (see root `mcp.json`).
+- Plugin / host variable `AUTOPILOT_MCP_URL` is set (see this plugin's `mcp.json`).
 - Prefer loopback for local demos: `http://127.0.0.1:18100/mcp`.
 - Tailscale MagicDNS is an operator pattern only (customers never Tailscale):
   `http://terrahash-autopilot-mcp.<tailnet>:18100/mcp`.
@@ -40,12 +40,18 @@ verified tool surface. Do not stand up a second MCP server in this plugin repo.
 
 Default invoke mode upstream is **in-process**; HTTP loopback is for hosts.
 
+## Supported client
+
+The client that negotiates MCP `2025-06-18` is the `autopilot-plugin` command in this plugin (`src/autopilot_client_core`). Install that package from this public repository; see the repository README. This plugin's `mcp.json` is a host pointer with URL placeholders. It does not negotiate the revision, and it must not carry a bearer token.
+
 ## Constraints
 
 - Read-only. No writes, payments, miner/pool control, or `publish_agent_card`.
 - Demo/fixture data with provenance labels — do not relabel as live.
 - Skills do not authorize calls; upstream policy does.
-- Never invent public FQDNs; Autopilot is not on the customer registry path yet.
+- Never invent unverified public Cloudflare / internet FQDNs in config.
+  BTC Insights production public paths are documented in repository
+  `docs/production-endpoints.md` (customers never Tailscale).
 
 ## Related skills
 
@@ -54,5 +60,5 @@ Default invoke mode upstream is **in-process**; HTTP loopback is for hosts.
 
 ## Related MCP artifacts
 
-- Host config: root `mcp.json` → server `autopilot` → `${AUTOPILOT_MCP_URL}`
-- Example filled values: `fixtures/mcp.example.json`
+- Host config: this plugin's `mcp.json` → server `autopilot` → `${AUTOPILOT_MCP_URL}`
+- Example filled values: `fixtures/mcp.example.json` in this plugin

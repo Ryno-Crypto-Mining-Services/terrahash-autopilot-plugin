@@ -39,29 +39,23 @@ loopback Autopilot MCP only for operator demos
 until Elvis approves one. A2A uses the separate Autopilot adapter and the
 `connect-autopilot-a2a` skill — not BTC Insights.
 
-## Paid path (Gate 2 / x402) — dependency
+## Paid path (x402) — this plugin does not pay
 
 Hermes native MCP HTTP transport does **not** answer HTTP `402` /
-`PAYMENT-SIGNATURE` by itself. A paid BTC Insights session sale goes through
-the Cloudflare x402 Worker, then registry/backends — that is Gate 2 work
-(Project Cloudflare PR #85 and related staging settle prompts).
+`PAYMENT-SIGNATURE` by itself. The verified paid MCP URL is
+`POST https://x402.rynocrypto.com/v1/paid/mcp/btc-insights`
+([`production-endpoints.md`](./production-endpoints.md)).
 
-| Layer | Free OBO | Paid session |
+| Layer | Free OBO | Paid MCP |
 |---|---|---|
 | Hermes MCP `url` → registry | Documented here | Not sufficient alone |
-| Cloudflare x402 Worker settle | N/A | Required (Gate 2) |
-| Payment helper (`@x402/fetch`, pay-cli, agent wallet skill, …) | N/A | Required — not this plugin |
-| Official MCP Registry / CDP Bazaar listing | Separate Elvis OK | Bazaar needs successful settle |
+| x402 paid MCP host | N/A | `x402.rynocrypto.com` (verified) |
+| Payment helper (`@x402/fetch`, pay-cli, agent wallet) | N/A | Required — not this plugin |
+| This client | N/A | Detect-and-stop on HTTP 402; no auto-pay |
 
-**Do not** treat Worker URLs as the primary discovery path for ordinary MCP
-tools. Customer discovery stays on `mcp-gateway.rynocrypto.com`. Paid settle
-URLs are staging/operator Gate 2 procedures documented in the Project store
-(e.g. `docs/hermes-x402-gate2-*-prompt.md`) — copy those prompts only with
-Elvis OK lines; this plugin does not embed settle scripts.
-
-Wire-compat notes that affect Hermes MCP clients against the paid Worker
-(Streamable HTTP `Accept`, session headers, free-forward off) are Gate 2
-engineering issues — not fixed by host-connector Markdown.
+Customer free/OBO discovery stays on `mcp-gateway.rynocrypto.com`. Paid MCP
+uses the x402 host above. This plugin does not embed settle scripts, buyer
+wallets, or credentials.
 
 ## What this repo will not ship for Hermes
 

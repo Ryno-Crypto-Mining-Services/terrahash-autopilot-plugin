@@ -44,7 +44,7 @@ confirmation).
 - An OpenAI `extensions.com.openai` marketplace listing package
 - GPT Actions OpenAPI stubs
 - Privacy-policy / directory submission assets (need Elvis OK)
-- Paid x402 settle scripts (Gate 2; ChatGPT does not replace Cloudflare settle)
+- Paid x402 settle scripts (ChatGPT does not pay; see `docs/production-endpoints.md`)
 
 ## When a real ChatGPT package would start
 
