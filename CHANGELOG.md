@@ -34,3 +34,11 @@ All notable changes to this project are documented in this file.
   on `eip155:8453`), free registry `mcp-gateway.rynocrypto.com`, and
   `get_network_hashrate` as the verified paid canary tool. See
   `docs/production-endpoints.md`. Shipped `mcp.json` remains placeholders.
+- Reject stdio `env.npm_config_*` (L6) and `%VAR%` URL placeholders (L7).
+- Allow legitimate URL `%HH` encodings; decode then reject residual `%` / bang
+  forms (C1/C2/L7/L10), including `%25HOST%25` and hex-leading `%A0HOST%`.
+  Closed `!VAR!` checked post-decode; unclosed bang raw-only (allow `%21docs`).
+  Reject ambiguous `%HH%` in host/query (e.g. `%AB%CD`); allow path C1 encodings.
+- Deny stdio env `NODE_OPTIONS`/`LD_PRELOAD`/`PATH`/`DYLD_*`/`npm_config_*` plus
+  `NODE_PATH`/`LD_LIBRARY_PATH`/`BASH_ENV`/`ENV`/`PYTHONPATH`/`JAVA_TOOL_OPTIONS`
+  (L8); normalize dashed/ZWSP keys (L9).

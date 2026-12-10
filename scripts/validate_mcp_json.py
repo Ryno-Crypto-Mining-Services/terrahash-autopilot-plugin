@@ -36,6 +36,30 @@ _DETECT_STRIP_RE = re.compile(
 )
 _SHELL_META_RE = re.compile(r"(?:&&|[;&|`$]|\n|\r)")
 _PACKAGE_FLAG_RE = re.compile(r"^(?:--package(?:=|$)|-p(?:=|$))", re.IGNORECASE)
+# Percent-encoding (%HH); decode before residual-% / bang checks (C2: %25HOST%25).
+_HEX_PERCENT_RE = re.compile(r"%[0-9A-Fa-f]{2}")
+# Two-hex Windows %AB% is ambiguous with encoding; reject in host/query only.
+_AMBIGUOUS_HEX_ENV_RE = re.compile(r"%[0-9A-Fa-f]{2}%")
+_BANG_ENV_RE = re.compile(r"![A-Za-z0-9_][A-Za-z0-9_.-]*!")
+_UNCLOSED_BANG_RE = re.compile(r"![A-Za-z0-9_]")
+_ENV_KEY_NOISE_RE = re.compile(
+    r"[\s\u00a0\u1680\u2000-\u200f\u2028\u2029\u202f\u205f\u3000\ufeff]+"
+)
+_ENV_KEY_OK_RE = re.compile(r"^[A-Za-z0-9_]+$")
+_DENIED_ENV_EXACT = frozenset(
+    {
+        "node_options",
+        "ld_preload",
+        "path",
+        "node_path",
+        "ld_library_path",
+        "bash_env",
+        "env",
+        "pythonpath",
+        "java_tool_options",
+    }
+)
+_DENIED_ENV_PREFIXES = ("npm_config_", "dyld_")
 
 
 def _fail(message: str) -> None:
@@ -125,6 +149,11 @@ def _validate_npx_arg_layout(server_name: str, string_args: list[str]) -> None:
             f"stdio fixture server {server_name} requires http(s) URL after pin "
             f"(got {string_args[index]!r})"
         )
+    if _url_has_env_placeholder(url):
+        _fail(
+            f"stdio fixture server {server_name} rejects env URL placeholders "
+            f"(got {string_args[index]!r})"
+        )
     if _is_mcp_remote_related(url) or _is_disallowed_install_form(url):
         _fail(
             f"stdio fixture server {server_name} rejects package-like URL arg "
@@ -158,6 +187,115 @@ def _validate_npx_arg_layout(server_name: str, string_args: list[str]) -> None:
             f"stdio fixture server {server_name} rejects trailing arg "
             f"{string_args[index]!r}"
         )
+
+
+def _percent_decode_hex(url: str) -> str:
+    """Iteratively decode %HH so %25HOST%25 becomes %HOST% before checks."""
+
+    def _decode_match(match: re.Match[str]) -> str:
+        return chr(int(match.group(0)[1:], 16))
+
+    previous = None
+    decoded = url
+    while previous != decoded:
+        previous = decoded
+        decoded = _HEX_PERCENT_RE.sub(_decode_match, decoded)
+    return decoded
+
+
+def _url_authority_path_query(url: str) -> tuple[str, str, str]:
+    """Split http(s) URL into authority, path, and query/fragment (best-effort)."""
+    rest = url.split("://", 1)[1] if "://" in url else url
+    authority = rest
+    path = ""
+    query = ""
+    if "/" in rest:
+        authority, after = rest.split("/", 1)
+        path = "/" + after
+        for sep in ("?", "#"):
+            if sep in path:
+                path, _, tail = path.partition(sep)
+                query = sep + tail
+                break
+        return authority, path, query
+    for sep in ("?", "#"):
+        if sep in rest:
+            authority, _, tail = rest.partition(sep)
+            return authority, "", sep + tail
+    return authority, path, query
+
+
+def _has_ambiguous_hex_env_placeholder(url: str) -> bool:
+    """True for %HH% in host or query (Windows two-hex var vs encoding).
+
+    Path may contain legitimate consecutive encodings (C1). Host %AB%CD and
+    query ?q=%AB%CD are rejected before decode.
+    """
+    authority, _path, query = _url_authority_path_query(url)
+    return bool(
+        _AMBIGUOUS_HEX_ENV_RE.search(authority)
+        or _AMBIGUOUS_HEX_ENV_RE.search(query)
+    )
+
+
+def _url_has_env_placeholder(url: str) -> bool:
+    """True for bang env forms or residual % after decoding complete %HH.
+
+    Decode (not scrub) so %25HOST%25 → %HOST% still fails. Closed !VAR! is
+    checked on raw+decoded (%21HOST%21). Unclosed !VAR is raw-only so path
+    encodings like %21docs are not false positives. Ambiguous %HH% in host
+    or query is rejected before decode; path encodings are C1-allowed.
+    """
+    if _has_ambiguous_hex_env_placeholder(url):
+        return True
+    decoded = _percent_decode_hex(url)
+    if _BANG_ENV_RE.search(url) or _BANG_ENV_RE.search(decoded):
+        return True
+    if _UNCLOSED_BANG_RE.search(url):
+        return True
+    return "%" in decoded
+
+
+def _normalize_env_key(key: str) -> str:
+    """Lowercase, map -→_, strip space/ZWSP — for denylist matching only."""
+    return _ENV_KEY_NOISE_RE.sub("", key).replace("-", "_").casefold()
+
+
+def _is_denied_env_key(normalized: str) -> bool:
+    if normalized in _DENIED_ENV_EXACT:
+        return True
+    if any(normalized.startswith(prefix) for prefix in _DENIED_ENV_PREFIXES):
+        return True
+    # Noise-stripped keys (npm\u200bconfig_*) lose underscores between tokens.
+    collapsed = normalized.replace("_", "")
+    if collapsed.startswith("npmconfig") or collapsed.startswith("dyld"):
+        return True
+    return collapsed in {"nodeoptions", "ldpreload", "path"}
+
+
+def _validate_stdio_env(server_name: str, entry: Mapping[str, object]) -> None:
+    """Reject env keys that can bypass the reviewed pin or hijack the process."""
+    if "env" not in entry:
+        return
+    env = entry.get("env")
+    if not isinstance(env, dict):
+        _fail(f"stdio fixture server {server_name} env must be an object")
+    for key, value in env.items():
+        if not isinstance(key, str) or not isinstance(value, str):
+            _fail(
+                f"stdio fixture server {server_name} env keys/values must be strings"
+            )
+        normalized = _normalize_env_key(key)
+        if not _ENV_KEY_OK_RE.fullmatch(normalized):
+            _fail(
+                f"stdio fixture server {server_name} rejects env {key!r} "
+                "(keys must normalize to [A-Za-z0-9_]+)"
+            )
+        if _is_denied_env_key(normalized):
+            _fail(
+                f"stdio fixture server {server_name} rejects env {key!r} "
+                "(denied environment key)"
+            )
 
 
 def validate_stdio_entry(server_name: str, entry: Mapping[str, object]) -> None:
@@ -197,6 +335,7 @@ def validate_stdio_entry(server_name: str, entry: Mapping[str, object]) -> None:
                 f"install forms (got {raw!r})"
             )
 
+    _validate_stdio_env(server_name, entry)
     _validate_npx_arg_layout(server_name, string_args)
 
 
