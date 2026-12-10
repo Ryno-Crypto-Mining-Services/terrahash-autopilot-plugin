@@ -73,11 +73,12 @@ Protocol pins: MCP `2025-06-18`, A2A `0.3.0`, `publishable: false`. See
 python3 --version   # expect >= 3.12
 python3 scripts/validate_skills.py
 python3 scripts/validate_mcp_json.py
+python3 -m unittest discover -s tests -v
 python3 scripts/validate_pins.py
 python3 scripts/validate_store.py
 ```
 
-CI runs the same validators plus `detect-secrets` against
+CI runs the same validators, unit tests, and `detect-secrets` against
 `.secrets.baseline`. No live MCP calls in default CI.
 
 ## Forbidden in incidental PRs

@@ -6,4 +6,6 @@ Follow `AGENTS.md`.
   never invent unverified public FQDNs. Verified production URLs:
   `docs/production-endpoints.md`.
 - Do not claim BTC Insights A2A runtime support or marketplace readiness.
-- Run `python3 scripts/validate_skills.py`, `validate_mcp_json.py`, `validate_pins.py`, and `validate_store.py` before proposing changes.
+- Run `python3 scripts/validate_skills.py`, `validate_mcp_json.py`,
+  `python3 -m unittest discover -s tests -v`, `validate_pins.py`, and
+  `validate_store.py` before proposing changes.

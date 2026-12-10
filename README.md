@@ -141,3 +141,24 @@ Product HTTP unpaid challenges use **10000** atomic (**$0.01**). That is a
 separate path and is not the open-for-business definition for this plugin.
 
 `autopilot-plugin` detects HTTP 402 and stops. It does not pay.
+
+## Other hosts
+
+Claude Desktop uses Custom Connectors for the public registry URL. A local
+stdio bridge is pinned to `mcp-remote@0.17.4` in
+`fixtures/claude-desktop.mcp-remote.example.json`. Host matrix:
+[`docs/hosts.md`](docs/hosts.md). Hermes, ChatGPT, Grok, and OpenClaw notes
+are docs-only: [`docs/hermes.md`](docs/hermes.md),
+[`docs/chatgpt.md`](docs/chatgpt.md), [`docs/grok.md`](docs/grok.md),
+[`docs/openclaw.md`](docs/openclaw.md).
+
+## Validate locally
+
+```bash
+python3 --version   # >= 3.12
+python3 scripts/validate_skills.py
+python3 scripts/validate_mcp_json.py
+python3 -m unittest discover -s tests -v
+python3 scripts/validate_pins.py
+python3 scripts/validate_store.py
+```

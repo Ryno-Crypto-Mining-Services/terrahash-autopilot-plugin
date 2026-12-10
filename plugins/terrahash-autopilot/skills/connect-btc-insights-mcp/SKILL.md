@@ -25,7 +25,9 @@ upstream `catalog.yaml`; this plugin must not invent tool ids.
 
 ## Prerequisites
 
-- Operator-approved `BTC_INSIGHTS_MCP_URL` (plugin variable / host config).
+- Set `BTC_INSIGHTS_MCP_URL` (plugin variable / host config).
+- **Customer path:** `https://mcp-gateway.rynocrypto.com/registry/btc-insights/`
+  (mcp-gateway-registry OBO; see repository `docs/production-endpoints.md`).
 - Server enforces policy in `execution.py` / `security/` — skills cannot bypass.
 - Demo vs live data depends on upstream configuration; preserve provenance.
 
@@ -65,6 +67,10 @@ table.
   placeholders in `mcp.json`.
 - GHCR image existence does not imply this plugin deploys or publishes it.
 - `autopilot-plugin` stops on HTTP 402; it does not pay.
+- Claude Desktop: use Custom Connectors for the registry HTTPS URL; do not put
+  a raw `url` field in `claude_desktop_config.json` (stdio-only). Local stdio
+  bridging uses pinned `mcp-remote@0.17.4` (see repository
+  `fixtures/claude-desktop.mcp-remote.example.json`).
 
 ## Related skills
 

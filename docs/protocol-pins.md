@@ -21,10 +21,11 @@ The machine-readable source of truth remains Autopilot
 
 Publication gate from Autopilot pins: **`publishable: false`**.
 
-This plugin must not claim cursor.com/marketplace publication or invent
-unverified registry DNS. Verified production public endpoints (registry +
-x402 paid MCP) are listed in
-[`production-endpoints.md`](./production-endpoints.md).
+This plugin must not claim cursor.com/marketplace publication, Official MCP
+Registry / Glama / Docker catalog publication, or invent unverified registry
+DNS. Customer discovery uses the verified production public endpoints in
+[`production-endpoints.md`](./production-endpoints.md). That is distinct from
+flipping Autopilot `publishable: true` artifacts.
 
 ## Tool allowlist used by validators
 

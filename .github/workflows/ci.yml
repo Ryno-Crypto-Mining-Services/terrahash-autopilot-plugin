@@ -32,6 +32,9 @@ jobs:
       - name: Validate mcp.json
         run: python3 scripts/validate_mcp_json.py
 
+      - name: Unit tests (mcp-remote pin rules)
+        run: python3 -m unittest discover -s tests -v
+
       - name: Validate protocol pins
         run: python3 scripts/validate_pins.py
 
