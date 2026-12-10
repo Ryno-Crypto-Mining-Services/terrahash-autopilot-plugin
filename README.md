@@ -1,3 +1,11 @@
+<p align="center">
+  <img src="assets/terrahash-autopilot-hero.jpg" alt="TerraHash Autopilot" />
+</p>
+
+<p align="center">
+  <img src="plugins/terrahash-autopilot/assets/logo.jpg" alt="TerraHash Autopilot" width="160" />
+</p>
+
 # terrahash-autopilot-plugin
 
 Host connector for TerraHash Autopilot and BTC Insights. It ships Cursor

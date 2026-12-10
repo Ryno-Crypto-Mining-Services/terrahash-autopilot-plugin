@@ -8,6 +8,7 @@
   "homepage": "https://github.com/Ryno-Crypto-Mining-Services/terrahash-autopilot-plugin",
   "repository": "https://github.com/Ryno-Crypto-Mining-Services/terrahash-autopilot-plugin",
   "license": "Apache-2.0",
+  "logo": "assets/logo.jpg",
   "keywords": [
     "terrahash",
     "autopilot",
