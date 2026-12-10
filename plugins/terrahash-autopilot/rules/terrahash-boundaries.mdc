@@ -7,7 +7,8 @@ When using this TerraHash Autopilot plugin in a host workspace:
 
 - Skills are guidance only — not authorization, approvals, or policy bypass.
 - Stay Phase 1 read-only: no miner/pool writes, trading, withdrawals, payment routes, or `publish_agent_card`.
-- Configure MCP with `${AUTOPILOT_MCP_URL}` / `${BTC_INSIGHTS_MCP_URL}` (or equivalent host settings). Prefer loopback or operator-private Tailscale patterns; do not invent public FQDNs.
+- Configure MCP with `${AUTOPILOT_MCP_URL}` / `${BTC_INSIGHTS_MCP_URL}` (or equivalent host settings). Prefer loopback for local demos. For production BTC Insights, use verified public paths (`mcp-gateway.rynocrypto.com` free/OBO registry; `x402.rynocrypto.com` paid MCP). Customers never Tailscale. Do not invent unverified FQDNs.
+- Paid MCP unpaid challenge is Exact **1000** atomic USDC ($0.001) on `eip155:8453`; paid `tools/call` needs allowlisted `params.name` (e.g. `get_network_hashrate`). This client stops on HTTP 402 and does not pay.
 - Preserve upstream provenance labels; demo/fixture data is not live market truth.
 - Do not claim BTC Insights A2A wire support — that runtime is not implemented upstream.
-- Prefer catalog / adapter tool ids (`estimate_mining_profitability`, `get_current_hashprice`, `get_hashprice`, `get_network_overview`) over invented aliases.
+- Prefer catalog / adapter tool ids (`estimate_mining_profitability`, `get_current_hashprice`, `get_hashprice`, `get_network_overview`, `get_network_hashrate`) over invented aliases.

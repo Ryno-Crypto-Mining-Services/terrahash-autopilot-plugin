@@ -4,6 +4,14 @@ All notable changes to this project are documented in this file.
 
 ## [0.1.0] — Unreleased
 
+### Changed
+
+- Docs and host guidance aligned to production BTC Insights MCP via x402:
+  canonical `x402.rynocrypto.com` paid MCP path (Exact **$0.001** / 1000 atomic
+  on `eip155:8453`), free registry `mcp-gateway.rynocrypto.com`, and
+  `get_network_hashrate` as the verified paid canary tool. See
+  `docs/production-endpoints.md`. Shipped `mcp.json` remains placeholders.
+
 ### Added
 
 - Cursor Plugin scaffold (`.cursor-plugin/plugin.json`, `mcp.json` placeholders).

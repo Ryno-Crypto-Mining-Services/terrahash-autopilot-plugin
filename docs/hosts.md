@@ -25,7 +25,14 @@ Autopilot Nexus (LibreChat) web UI is **out of MVP** (founder Phase D deferred).
 4. Prefer loopback during local development:
    - Autopilot MCP: `http://127.0.0.1:18100/mcp`
    - Autopilot A2A (not via mcp.json): `http://127.0.0.1:18101/`
-5. Tailscale MagicDNS pattern (operator-private, not a claimed live host):
+5. Production customer paths (verified; see
+   [`production-endpoints.md`](./production-endpoints.md)):
+   - Free / OBO BTC Insights:
+     `https://mcp-gateway.rynocrypto.com/registry/btc-insights/`
+   - Paid MCP via x402:
+     `POST https://x402.rynocrypto.com/v1/paid/mcp/btc-insights`
+   - Customers never Tailscale.
+6. Tailscale MagicDNS pattern (operator-private / diagnostics only):
    `http://terrahash-autopilot-mcp.<tailnet>:18100/mcp`
 
 ## Claude Code
@@ -36,9 +43,11 @@ deferred (Cursor-first).
 
 ## Generic MCP clients (ChatGPT / Hermes / OpenClaw / Grok)
 
-Point the client's MCP HTTP transport at the same operator-approved URLs. Use
-skill docs for tool names and provenance rules. Do not assume marketplace
-install paths or proprietary auth headers unless documented upstream.
+Point the client's MCP HTTP transport at operator-approved URLs. For
+production BTC Insights, prefer the public registry or paid x402 MCP path in
+[`production-endpoints.md`](./production-endpoints.md). Use skill docs for
+tool names and provenance rules. Do not assume marketplace install paths or
+proprietary auth headers unless documented upstream.
 
 ## A2A clients
 

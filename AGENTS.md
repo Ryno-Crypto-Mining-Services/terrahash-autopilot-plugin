@@ -21,7 +21,9 @@ store. It is not a cursor.com/marketplace submission.
 - Not submitted to cursor.com/marketplace. The repo-local store index is `.cursor-plugin/marketplace.json`.
 - Not authority for tool catalogs — Autopilot apps and BTC Insights
   `catalog.yaml` win on conflict.
-- Not a place to invent public FQDNs, enable registries, or ship secrets.
+- Not a place to invent unverified public FQDNs, enable registries from this
+  repo, or ship secrets. Verified production hostnames belong in
+  `docs/production-endpoints.md`.
 
 ## Upstream evidence (inspection baseline)
 
@@ -41,12 +43,14 @@ Protocol pins: MCP `2025-06-18`, A2A `0.3.0`, `publishable: false`. See
    skill or prompt as authorization.
 2. **Read-only Phase 1.** No miner/pool writes, trading, withdrawals, payment
    routes, `publish_agent_card`, or shell-as-product tools via this plugin.
-3. **Placeholders only for URLs.** Use `${AUTOPILOT_MCP_URL}` /
-   `${BTC_INSIGHTS_MCP_URL}`. Document loopback and Tailscale MagicDNS
-   **patterns**; never invent public hostnames.
-4. **Evidence over assumption.** Do not claim public connectivity, marketplace
-   readiness, BTC Insights A2A wire support, or live endpoints you did not
-   verify.
+3. **Placeholders only in shipped config.** Use `${AUTOPILOT_MCP_URL}` /
+   `${BTC_INSIGHTS_MCP_URL}` in `mcp.json`. Document loopback, operator
+   Tailscale MagicDNS **patterns**, and **verified** production hostnames from
+   `docs/production-endpoints.md`. Never invent unverified public hostnames.
+4. **Evidence over assumption.** Do not claim marketplace readiness, BTC
+   Insights A2A wire support, or live endpoints you did not verify. Production
+   BTC Insights open-for-business is paid MCP via x402 (not product HTTP
+   settle).
 5. **Upstream wins.** If a skill disagrees with Autopilot or BTC Insights
    source/tests, fix the skill — do not relax the skill to “paper over” drift.
 6. **Minimal allowlists.** Validators may pin tool ids; do not vendor full
