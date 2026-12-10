@@ -19,4 +19,4 @@ exploit detail. Do not invent an email contact in this file.
 - Skills and prompts are **not** authorization. Upstream Autopilot / BTC Insights
   enforce policy server-side.
 - Never commit `.env` files, API keys, tokens, or private endpoint credentials.
-- MCP URLs in-repo are placeholders or documented patterns only.
+- MCP URLs in shipped config are placeholders; verified production hostnames are documented in `docs/production-endpoints.md` only (no secrets, no unpaid origin bypass).

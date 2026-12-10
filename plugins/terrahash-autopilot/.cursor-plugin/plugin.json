@@ -23,12 +23,12 @@
       "AUTOPILOT_MCP_URL": {
         "type": "string",
         "title": "Autopilot MCP URL",
-        "description": "HTTP MCP base URL for Autopilot (e.g. http://127.0.0.1:18100/mcp). No public FQDN is claimed by this plugin."
+        "description": "HTTP MCP base URL for Autopilot (e.g. http://127.0.0.1:18100/mcp for local demos). Shipped config keeps a placeholder only."
       },
       "BTC_INSIGHTS_MCP_URL": {
         "type": "string",
         "title": "BTC Insights MCP URL",
-        "description": "HTTP MCP base URL for BTC Insights. Operators supply an approved endpoint; this plugin ships placeholders only."
+        "description": "HTTP MCP base URL for BTC Insights. Production free/OBO registry path is https://mcp-gateway.rynocrypto.com/registry/btc-insights/; paid MCP is via https://x402.rynocrypto.com/v1/paid/mcp/btc-insights. Shipped config keeps a placeholder only."
       }
     },
     "required": ["AUTOPILOT_MCP_URL", "BTC_INSIGHTS_MCP_URL"]

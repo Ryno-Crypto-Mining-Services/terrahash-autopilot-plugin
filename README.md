@@ -21,10 +21,10 @@ pay, move funds, or log keys or credential values.
 Skill files live in `plugins/terrahash-autopilot/skills/<name>/SKILL.md`.
 
 The client also allowlists these BTC Insights read-only tools. This
-repository has no skill for them: `get_hashprice_volatility`,
-`get_network_hashrate`, `get_network_difficulty`,
-`get_network_difficulty_adjustment`, `get_asic_models`,
-`get_asic_energy_calc`, `calculate_mining_economics`,
+repository has no dedicated skill for them: `get_hashprice_volatility`,
+`get_network_hashrate` (production paid-MCP / grant canary tool),
+`get_network_difficulty`, `get_network_difficulty_adjustment`,
+`get_asic_models`, `get_asic_energy_calc`, `calculate_mining_economics`,
 `get_coingecko_btc_price`.
 
 ## Install
@@ -110,22 +110,34 @@ Do not call initiate_x402_request, complete_x402_request, send, swap, or
 send_calls.
 ```
 
-## Prices
+## Production public paths
 
-A price is the amount a caller pays to use a service. This repository does
-not publish one. The Autopilot MCP server and the Autopilot A2A adapter do
-not publish one.
+Verified production endpoints (customers never Tailscale):
+
+- Free / OBO BTC Insights MCP registry:
+  `https://mcp-gateway.rynocrypto.com/registry/btc-insights/`
+- Paid MCP via x402:
+  `POST https://x402.rynocrypto.com/v1/paid/mcp/btc-insights`
+
+Open for business = that paid MCP path (not product HTTP settle). Details,
+Exact challenge amount, and tool-call shape:
+[`docs/production-endpoints.md`](docs/production-endpoints.md).
+
+Host config in this repo still uses `${AUTOPILOT_MCP_URL}` and
+`${BTC_INSIGHTS_MCP_URL}` placeholders. Operators set them to an approved URL
+from that page (or loopback for local demos).
+
+## Prices
 
 | Service | Price |
 |---|---|
 | Autopilot MCP `estimate_mining_profitability` | Not published |
 | Autopilot MCP `network_market_brief` | Not published |
 | Autopilot A2A `message/send` and `tasks/get` | Not published |
-| BTC Insights MCP tools listed above | Not published |
+| Free registry BTC Insights MCP | No x402 charge on the registry path |
+| Paid MCP `POST /v1/paid/mcp/btc-insights` (production) | Exact **1000** atomic USDC (**$0.001**) on `eip155:8453`, payTo ending `CaC4` |
 
-BTC Insights ships a code default, not a live price. `x402_enabled` defaults
-to false. When an operator turns charging on, `x402_price_atomic` defaults
-to `10000` base units per paid tool call. The server describes that integer
-as USDC with 6 decimals. That default is not a published price while
-charging is off, and it is one number for every paid tool, not a separate
-amount per tool.
+Product HTTP unpaid challenges use **10000** atomic (**$0.01**). That is a
+separate path and is not the open-for-business definition for this plugin.
+
+`autopilot-plugin` detects HTTP 402 and stops. It does not pay.

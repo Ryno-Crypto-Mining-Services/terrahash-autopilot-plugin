@@ -26,13 +26,17 @@ results and must not relabel demo data as live market truth.
 
 ## Endpoints
 
-Do not invent public FQDNs. Document:
+Do not invent unverified public FQDNs. Ship `${AUTOPILOT_MCP_URL}` /
+`${BTC_INSIGHTS_MCP_URL}` placeholders in `mcp.json`. Document:
 
-- Loopback examples (`127.0.0.1`)
-- Tailscale MagicDNS **patterns** for enrolled operators
+- Loopback examples (`127.0.0.1`) for local demos
+- Tailscale MagicDNS **patterns** for enrolled operators (diagnostics only;
+  customers never Tailscale)
+- Verified production hostnames only — see
+  [`production-endpoints.md`](./production-endpoints.md)
+  (`mcp-gateway.rynocrypto.com`, `x402.rynocrypto.com`)
 
-Public Cloudflare / internet hostnames remain out of scope until separately
-named and approved.
+Do not document unpaid origin bypasses, full seller addresses, or secrets.
 
 ## Read-only Phase 1
 

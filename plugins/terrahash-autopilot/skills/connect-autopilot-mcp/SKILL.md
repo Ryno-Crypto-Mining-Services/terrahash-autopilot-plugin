@@ -48,7 +48,9 @@ The client that negotiates MCP `2025-06-18` is the `autopilot-plugin` command in
 - Read-only. No writes, payments, miner/pool control, or `publish_agent_card`.
 - Demo/fixture data with provenance labels — do not relabel as live.
 - Skills do not authorize calls; upstream policy does.
-- Never invent public Cloudflare / internet FQDNs in config.
+- Never invent unverified public Cloudflare / internet FQDNs in config.
+  BTC Insights production public paths are documented in repository
+  `docs/production-endpoints.md` (customers never Tailscale).
 
 ## Related skills
 

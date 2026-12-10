@@ -15,7 +15,7 @@ Repo-local milestones only (not Autopilot WP numbering).
 | **P1 — Scaffold merge** | Files per proposal §4–§5; CI green on validators | Public `main` installable as Cursor plugin with placeholders; README honesty |
 | **P2 — Host docs hardening** | Expand `docs/hosts.md` for Claude/ChatGPT/Hermes/OpenClaw/Grok using verified MCP/A2A client patterns only | No invented FQDNs; Tailscale pattern as operator-private |
 | **P3 — Skill coverage ratchet** | Add skills only when upstream tools are stable and host-useful | Each skill cites catalog/tool id + upstream SHA; validator allowlist updated |
-| **P4 — Endpoint binding** | Replace placeholders when approved FQDNs / Tunnel / Access exist | Variables documented; no unpaid origin bypass |
+| **P4 — Endpoint binding** | Document verified production FQDNs; keep shipped `mcp.json` placeholders | See `docs/production-endpoints.md`; no unpaid origin bypass |
 | **P5 — Distribution** | cursor.com/marketplace submission, dual Agent Plugin manifest, release tags | Explicit Elvis go. The repo-local store index (`.cursor-plugin/marketplace.json` → `plugins/terrahash-autopilot`) is the install catalog and is not that submission. |
 
 Alignment: supports founder **Phase C (dual MCP+A2A host connectors)**. Does not

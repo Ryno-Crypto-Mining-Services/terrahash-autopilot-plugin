@@ -9,7 +9,9 @@
   },
   "_comments": {
     "loopback": "Local Autopilot MCP defaults to 127.0.0.1:18100/mcp; BTC Insights port is operator-chosen.",
-    "tailscale_pattern": "Operators on an enrolled Tailscale mesh may use MagicDNS patterns such as http://terrahash-autopilot-mcp.<tailnet>:18100/mcp — not a claimed live host in this repository.",
-    "no_public_fqdn": "This fixture must not invent public Cloudflare or internet FQDNs."
+    "tailscale_pattern": "Operators on an enrolled Tailscale mesh may use MagicDNS patterns such as http://terrahash-autopilot-mcp.<tailnet>:18100/mcp — diagnostics only; customers never Tailscale.",
+    "production_free_registry": "Verified free/OBO: https://mcp-gateway.rynocrypto.com/registry/btc-insights/",
+    "production_paid_mcp": "Verified paid MCP: POST https://x402.rynocrypto.com/v1/paid/mcp/btc-insights (Exact 1000 atomic / $0.001 on eip155:8453). See docs/production-endpoints.md.",
+    "placeholders": "Shipped mcp.json keeps ${BTC_INSIGHTS_MCP_URL} / ${AUTOPILOT_MCP_URL}; this fixture uses loopback for local examples only."
   }
 }

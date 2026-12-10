@@ -27,6 +27,7 @@ ALLOWED_TOOL_IDS = frozenset(
         "get_hashprice",
         "get_hashprice_volatility",
         "get_network_overview",
+        "get_network_hashrate",
     }
 )
 
