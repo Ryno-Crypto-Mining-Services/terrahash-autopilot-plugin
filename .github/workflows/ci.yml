@@ -38,6 +38,9 @@ jobs:
       - name: Validate protocol pins
         run: python3 scripts/validate_pins.py
 
+      - name: Validate plugin store index
+        run: python3 scripts/validate_store.py
+
       - name: Scan the tracked tree for credentials
         run: |  # pragma: allowlist secret
           python -m pip install detect-secrets==1.5.0

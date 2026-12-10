@@ -20,19 +20,23 @@ results and must not relabel demo data as live market truth.
 
 - No secrets in git. `.env` is gitignored.
 - Plugin variables declare names only; values are set in the host dashboard.
-- `mcp.json` uses `${AUTOPILOT_MCP_URL}` and `${BTC_INSIGHTS_MCP_URL}` only.
+- `plugins/terrahash-autopilot/mcp.json` uses `${AUTOPILOT_MCP_URL}` and `${BTC_INSIGHTS_MCP_URL}` only.
+- `autopilot-plugin` config stores environment variable names. Bearer values are not written to logs or error messages.
 - CI runs `detect-secrets` against `.secrets.baseline`.
 
 ## Endpoints
 
-Do not invent public FQDNs. Document:
+Do not invent unverified public FQDNs. Ship `${AUTOPILOT_MCP_URL}` /
+`${BTC_INSIGHTS_MCP_URL}` placeholders in `mcp.json`. Document:
 
-- Approved customer registry URLs in [`endpoints.md`](./endpoints.md)
-  (`mcp-gateway.rynocrypto.com` only when Project-authorized)
-- Loopback examples (`127.0.0.1`) for local development
-- Tailscale MagicDNS **patterns** for enrolled operators (never customers)
+- Loopback examples (`127.0.0.1`) for local demos
+- Tailscale MagicDNS **patterns** for enrolled operators (diagnostics only;
+  customers never Tailscale)
+- Verified production hostnames only — see
+  [`production-endpoints.md`](./production-endpoints.md)
+  (`mcp-gateway.rynocrypto.com`, `x402.rynocrypto.com`)
 
-Paid x402 MCP settle is Gate 2 work — do not document unpaid origin bypass.
+Do not document unpaid origin bypasses, full seller addresses, or secrets.
 
 ## Read-only Phase 1
 

@@ -10,11 +10,12 @@ from pathlib import Path
 from typing import Iterable, Mapping
 
 ROOT = Path(__file__).resolve().parents[1]
-MCP_JSON = ROOT / "mcp.json"
-PLUGIN_JSON = ROOT / ".cursor-plugin" / "plugin.json"
-EXAMPLE_JSON = ROOT / "fixtures" / "mcp.example.json"
+PLUGIN_ROOT = ROOT / "plugins" / "terrahash-autopilot"
+MCP_JSON = PLUGIN_ROOT / "mcp.json"
+PLUGIN_JSON = PLUGIN_ROOT / ".cursor-plugin" / "plugin.json"
+EXAMPLE_JSON = PLUGIN_ROOT / "fixtures" / "mcp.example.json"
 FIXTURES_DIR = ROOT / "fixtures"
-CLAUDE_REMOTE_JSON = ROOT / "fixtures" / "claude-desktop.mcp-remote.example.json"
+CLAUDE_REMOTE_JSON = FIXTURES_DIR / "claude-desktop.mcp-remote.example.json"
 
 PLACEHOLDER_RE = re.compile(r"\$\{([A-Z][A-Z0-9_]*)\}")
 # Exact reviewed pin — no leading zeros, no mutable tags.
@@ -280,7 +281,7 @@ def main() -> None:
         _fail("mcp.json must not embed concrete http(s) URLs; use placeholders")
 
     if not isinstance(example, dict) or "mcpServers" not in example:
-        _fail("fixtures/mcp.example.json must contain mcpServers")
+        _fail("plugins/terrahash-autopilot/fixtures/mcp.example.json must contain mcpServers")
 
     stdio_fixtures = discover_stdio_json_fixtures(FIXTURES_DIR)
     if CLAUDE_REMOTE_JSON not in stdio_fixtures:

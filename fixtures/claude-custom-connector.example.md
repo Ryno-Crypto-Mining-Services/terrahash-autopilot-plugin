@@ -14,5 +14,5 @@ UI only when connecting as an authorized customer/operator.
 Steps: [`docs/hosts.md`](../docs/hosts.md) § Claude Desktop.  
 Endpoint policy: [`docs/endpoints.md`](../docs/endpoints.md).
 
-Paid x402 session sale is a separate Gate 2 path and is not implied by this
-connector URL.
+This connector URL is the free/OBO registry path. Paid MCP is the separate
+x402 host in `docs/production-endpoints.md`. This plugin does not pay.

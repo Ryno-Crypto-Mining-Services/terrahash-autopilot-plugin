@@ -27,16 +27,34 @@ upstream `catalog.yaml`; this plugin must not invent tool ids.
 
 - Set `BTC_INSIGHTS_MCP_URL` (plugin variable / host config).
 - **Customer path:** `https://mcp-gateway.rynocrypto.com/registry/btc-insights/`
-  (mcp-gateway-registry OBO; see `docs/endpoints.md`).
+  (mcp-gateway-registry OBO; see repository `docs/production-endpoints.md`).
 - Server enforces policy in `execution.py` / `security/` — skills cannot bypass.
 - Demo vs live data depends on upstream configuration; preserve provenance.
+
+## Production public paths (verified)
+
+Customers never Tailscale. Prefer Cloudflare public names:
+
+- Free / OBO registry:
+  `https://mcp-gateway.rynocrypto.com/registry/btc-insights/`
+- Paid MCP via x402:
+  `POST https://x402.rynocrypto.com/v1/paid/mcp/btc-insights`
+  - Unpaid → HTTP **402** Exact on `eip155:8453`, amount **1000** ($0.001),
+    payTo ending `CaC4`
+  - Paid `tools/call` must include allowlisted `params.name` (for example
+    `get_network_hashrate`) — never a bare `tools/call`
+
+Open for business = that paid MCP path (not product HTTP settle). Full table:
+repository `docs/production-endpoints.md`.
+
+Loopback and Tailscale MagicDNS remain operator/local patterns only.
 
 ## Catalog authority
 
 Use catalog tool ids such as:
 
 - `get_current_hashprice`, `get_hashprice`, `get_hashprice_volatility`
-- `get_network_overview`
+- `get_network_overview`, `get_network_hashrate`
 
 Do not hand-edit generated upstream schemas or invent aliases without a mapping
 table.
@@ -44,13 +62,15 @@ table.
 ## Constraints
 
 - Skills are guidance, not approval or entitlement.
-- Paid exposure / x402 session sale depends on Gate 2 (Cloudflare) — free OBO
-  connector docs do not wait on it; do not document unpaid origin bypass.
-- Do not invent FQDNs beyond the Project-approved registry hostname.
-- Customers never Tailscale; do not use Worker URLs as primary discovery.
+- Do not document unpaid origin bypass.
+- Do not invent unverified public FQDNs; use the verified names above or
+  placeholders in `mcp.json`.
 - GHCR image existence does not imply this plugin deploys or publishes it.
+- `autopilot-plugin` stops on HTTP 402; it does not pay.
 - Claude Desktop: use Custom Connectors for the registry HTTPS URL; do not put
-  a raw `url` field in `claude_desktop_config.json` (stdio-only).
+  a raw `url` field in `claude_desktop_config.json` (stdio-only). Local stdio
+  bridging uses pinned `mcp-remote@0.17.4` (see repository
+  `fixtures/claude-desktop.mcp-remote.example.json`).
 
 ## Related skills
 
@@ -59,5 +79,5 @@ table.
 
 ## Related MCP artifacts
 
-- Host config: root `mcp.json` → server `btc-insights` → `${BTC_INSIGHTS_MCP_URL}`
+- Host config: this plugin's `mcp.json` → server `btc-insights` → `${BTC_INSIGHTS_MCP_URL}`
 - Upstream catalog: `src/btc_insights_mcp_server/catalog.yaml`

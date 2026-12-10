@@ -24,8 +24,8 @@ in this repo.
 
 ## Paid path
 
-Gate 2 x402 settle remains Cloudflare + payment helper work. Grok Custom MCP
-does not replace paid session sale. Free OBO docs do not wait on Gate 2.
+Paid MCP is the verified x402 host in `docs/production-endpoints.md`. Grok
+Custom MCP does not pay. This plugin stops on HTTP 402.
 
 ## Explicit non-goals
 
