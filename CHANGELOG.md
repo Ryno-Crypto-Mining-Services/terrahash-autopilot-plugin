@@ -6,6 +6,9 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
+- Repository README hero banner (`assets/terrahash-autopilot-hero.jpg`) and
+  hex logo (`plugins/terrahash-autopilot/assets/logo.jpg`), referenced from
+  the plugin manifest `logo` field.
 - `docs/endpoints.md` — customer registry URL versus operator loopback/Tailscale.
 - Claude Desktop fixtures: `fixtures/claude-desktop.mcp-remote.example.json`
   (pinned `mcp-remote@0.17.4`), `fixtures/claude-custom-connector.example.md`.
