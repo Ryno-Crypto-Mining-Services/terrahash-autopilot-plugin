@@ -116,10 +116,8 @@ send_calls.
 
 ## Production public paths
 
-Verified production endpoints (customers never Tailscale):
+Production endpoints:
 
-- Free / OBO BTC Insights MCP registry:
-  `https://mcp-gateway.rynocrypto.com/registry/btc-insights/`
 - Paid MCP via x402:
   `POST https://x402.rynocrypto.com/v1/paid/mcp/btc-insights`
 
