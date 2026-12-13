@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented in this file.
 
+## [Unreleased]
+
+### Changed
+
+- Paid BTC Insights MCP (`POST /v1/paid/mcp/btc-insights`): Exact **$0.01** /
+  10000 atomic USDC on `eip155:8453` buys a 1-hour session of 10 `tools/call`
+  ($0.001 per call). The Worker returns `X-TerraHash-Session-Token`; send it
+  on later calls. `initialize`, `tools/list`, and `ping` are free (gateway);
+  only `tools/call` is paid. Stock streamable-HTTP MCP clients
+  (`Accept: application/json, text/event-stream`) are supported. Source:
+  terrahash-cloudflare PR #110 (`f507e8a`). Merge these docs after that
+  gateway change is deployed to production.
+
 ## [0.1.0] — Unreleased
 
 ### Added

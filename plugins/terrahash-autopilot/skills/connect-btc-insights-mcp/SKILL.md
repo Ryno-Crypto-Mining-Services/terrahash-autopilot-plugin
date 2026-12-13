@@ -39,8 +39,11 @@ Customers never Tailscale. Prefer Cloudflare public names:
   `https://mcp-gateway.rynocrypto.com/registry/btc-insights/`
 - Paid MCP via x402:
   `POST https://x402.rynocrypto.com/v1/paid/mcp/btc-insights`
-  - Unpaid → HTTP **402** Exact on `eip155:8453`, amount **1000** ($0.001),
-    payTo ending `CaC4`
+  - Unpaid → HTTP **402** Exact on `eip155:8453`, amount **10000** ($0.01)
+    for a 1-hour session of 10 `tools/call` ($0.001 per call), payTo ending
+    `CaC4`
+  - `initialize`, `tools/list`, and `ping` are free; only `tools/call` is paid
+  - After payment, send `X-TerraHash-Session-Token` from the Worker response
   - Paid `tools/call` must include allowlisted `params.name` (for example
     `get_network_hashrate`) — never a bare `tools/call`
 
