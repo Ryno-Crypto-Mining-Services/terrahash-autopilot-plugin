@@ -17,6 +17,7 @@ REQUIRED_SKILLS = (
     "connect-btc-insights-mcp",
     "btc-hashprice-read",
     "btc-network-overview",
+    "discover-terrahash-listing",
 )
 
 # Minimal allowlist synced to upstream evidence SHAs in docs/protocol-pins.md.

@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- Host skill `discover-terrahash-listing` for the Agentic Market listing
+  <https://agentic.market/services/x402-rynocrypto-com>. The README agent
+  prompt follows that skill and the listing. The client still detects HTTP
+  402 and does not pay.
+
 ### Changed
 
 - Paid BTC Insights MCP (`POST /v1/paid/mcp/btc-insights`): Exact **$0.01** /
