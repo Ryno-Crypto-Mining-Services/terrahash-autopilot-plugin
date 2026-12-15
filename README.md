@@ -3,6 +3,7 @@
 </p>
 
 # terrahash-autopilot-plugin
+[![TerraHash BTC Insights MCP connector – tool definition quality and endpoint health on Glama](https://glama.ai/mcp/connectors/com.rynocrypto.x402/terra-hash-btc-insights/badges/score.svg)](https://glama.ai/mcp/connectors/com.rynocrypto.x402/terra-hash-btc-insights)
 
 Host connector for TerraHash Autopilot and BTC Insights. It ships Cursor
 skills, URL placeholders, and the `autopilot-plugin` client. The client
