@@ -7,12 +7,16 @@ All notable changes to this project are documented in this file.
 ### Added
 
 - Host skill `discover-terrahash-listing` for the Agentic Market listing
-  <https://agentic.market/services/x402-rynocrypto-com>. The README agent
-  prompt follows that skill and the listing. The client still detects HTTP
-  402 and does not pay.
+  <https://agentic.market/services/x402-rynocrypto-com>. The client still
+  detects HTTP 402 and does not pay.
 
 ### Changed
 
+- README agent prompt points at <https://discovery.rynocrypto.com/> and
+  `/skills/terrahash-btc-insights/SKILL.md`. It matches that site's
+  suggested prompt and does not state a price. `tools/list` on the paid
+  path returns input schemas for 38 tools. A `tools/call` with invalid
+  arguments is HTTP 400 JSON-RPC `-32602` before any payment.
 - Paid BTC Insights MCP (`POST /v1/paid/mcp/btc-insights`): Exact **$0.01** /
   10000 atomic USDC on `eip155:8453` buys a 1-hour session of 10 `tools/call`
   ($0.001 per call). The Worker returns `X-TerraHash-Session-Token`; send it
