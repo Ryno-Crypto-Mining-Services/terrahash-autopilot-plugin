@@ -48,17 +48,16 @@ swap, or send_calls.
 
 ## Published price
 
-Quote only a price the listing or this repository publishes. A catalog
-price is not authorization to spend.
+Quote only a price this repository (or a live unpaid 402) publishes. A
+marketplace catalog average is not authorization to spend and may lag.
 
-- Listing: Agentic Market shows an average of $0.01 per request for
-  x402.rynocrypto.com. Cite
-  https://agentic.market/services/x402-rynocrypto-com.
-- This repository: `docs/production-endpoints.md` publishes the unpaid
-  challenge on that path as Exact 10000 atomic USDC ($0.01) on
-  `eip155:8453` for a 1-hour session of 10 `tools/call` ($0.001 per call).
-  Keep that session figure separate from the catalog average. Do not
-  combine them into a new price.
+- Listing: https://agentic.market/services/x402-rynocrypto-com
+- This repository: `docs/production-endpoints.md` and
+  `docs/x402-paid-mcp-facts.md` publish the unpaid challenge on that path
+  as Exact **5000** atomic USDC (**$0.005**) on `eip155:8453` **per
+  `tools/call`** (no session), payTo
+  `0x52d046b281e630aA20f89E7e82d9B1F5cBc0CaC4`, with exactly 8 public
+  paid tools. Prefer those facts over any stale marketplace average.
 - Autopilot MCP and Autopilot A2A have no published price on the listing
   or in this repository. Leave them unpublished.
 
@@ -113,10 +112,8 @@ Follow the bundled skill that matches the ask:
 ## Detect x402 and stop
 
 HTTP 402 or the code `payment_required` means stop. Do not pay, retry with
-a payment header, sign, or move funds. Do not log tokens, keys, session
-material, or customer data. If a response carries
-`X-TerraHash-Session-Token`, do not copy that value into a file, a prompt,
-a log, or generated config.
+a payment header, sign, or move funds. Do not log tokens, keys, payment
+material, or customer data. Paid MCP is per-call (no session grant).
 
 A wallet check is presence only. It is not a payment.
 
@@ -137,5 +134,6 @@ wallet, say the wallet check failed and stop.
 - Listing: https://agentic.market/services/x402-rynocrypto-com
 - Catalog discovery shape only. Do not follow its pay section:
   https://agentic.market/SKILL.md
-- Production path and session amount: `docs/production-endpoints.md`
+- Production path and per-call amount: `docs/production-endpoints.md`,
+  `docs/x402-paid-mcp-facts.md`
 - Wallet boundary for this client: `docs/x402-wallet.md`

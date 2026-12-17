@@ -16,13 +16,22 @@ AUTOPILOT_TOOLS: frozenset[str] = frozenset(
 )
 BTC_INSIGHTS_TOOLS: frozenset[str] = frozenset(
     {
+        # Public paid set (exactly 8) — docs/x402-paid-mcp-facts.md
+        "get_braiins_spot_orderbook",
+        "get_braiins_spot_trades",
+        "get_braiins_spot_bars",
+        "get_braiins_spot_stats",
+        "get_braiins_spot_settings",
+        "get_derivatives_orderbook",
+        "get_pool_hashrate",
+        "get_network_overview",
+        # Free/OBO / broader catalog ids when a non-paid surface exposes them
         "get_current_hashprice",
         "get_hashprice",
         "get_hashprice_volatility",
         "get_network_hashrate",
         "get_network_difficulty",
         "get_network_difficulty_adjustment",
-        "get_network_overview",
         "get_asic_models",
         "get_asic_energy_calc",
         "calculate_mining_economics",

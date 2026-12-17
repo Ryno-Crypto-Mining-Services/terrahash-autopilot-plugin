@@ -20,7 +20,8 @@ REQUIRED_SKILLS = (
     "discover-terrahash-listing",
 )
 
-# Minimal allowlist synced to upstream evidence SHAs in docs/protocol-pins.md.
+# Minimal allowlist: Autopilot MVP + free/OBO hashprice ids + paid public set.
+# Paid public set must stay in sync with docs/x402-paid-mcp-facts.md.
 ALLOWED_TOOL_IDS = frozenset(
     {
         "estimate_mining_profitability",
@@ -29,6 +30,13 @@ ALLOWED_TOOL_IDS = frozenset(
         "get_hashprice_volatility",
         "get_network_overview",
         "get_network_hashrate",
+        "get_braiins_spot_orderbook",
+        "get_braiins_spot_trades",
+        "get_braiins_spot_bars",
+        "get_braiins_spot_stats",
+        "get_braiins_spot_settings",
+        "get_derivatives_orderbook",
+        "get_pool_hashrate",
     }
 )
 

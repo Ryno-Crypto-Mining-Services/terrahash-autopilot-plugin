@@ -75,8 +75,12 @@ python3 scripts/validate_skills.py
 python3 scripts/validate_mcp_json.py
 python3 -m unittest discover -s tests -v
 python3 scripts/validate_pins.py
+python3 scripts/validate_x402_facts.py
 python3 scripts/validate_store.py
 ```
+
+Paid MCP amount, payTo, URL, and the exactly-8 public tool names are locked in
+`docs/x402-paid-mcp-facts.md` and enforced by `validate_x402_facts.py`.
 
 CI runs the same validators, unit tests, and `detect-secrets` against
 `.secrets.baseline`. No live MCP calls in default CI.

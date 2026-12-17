@@ -31,13 +31,17 @@ flipping Autopilot `publishable: true` artifacts.
 
 Autopilot MCP (at evidence SHA): `estimate_mining_profitability`
 
-BTC Insights catalog ids used by MVP skills / paid-path docs:
+BTC Insights ids:
 
-- `get_current_hashprice`
-- `get_hashprice`
-- `get_hashprice_volatility` (mentioned as related; optional)
-- `get_network_overview`
-- `get_network_hashrate` (production grant canary / paid verify)
+- Paid public set (exactly 8; locked in `docs/x402-paid-mcp-facts.md`):
+  `get_braiins_spot_orderbook`, `get_braiins_spot_trades`,
+  `get_braiins_spot_bars`, `get_braiins_spot_stats`,
+  `get_braiins_spot_settings`, `get_derivatives_orderbook`,
+  `get_pool_hashrate`, `get_network_overview`
+- Free/OBO / skill-only when catalog exposes them:
+  `get_current_hashprice`, `get_hashprice`,
+  `get_hashprice_volatility` (optional)
 
-Bump this file and `scripts/validate_pins.py` / `validate_skills.py` together
-when intentionally advancing upstream SHAs.
+Bump this file and `scripts/validate_pins.py` / `validate_skills.py` /
+`validate_x402_facts.py` together when intentionally advancing upstream SHAs
+or paid-offer facts.

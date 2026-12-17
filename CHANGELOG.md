@@ -9,22 +9,20 @@ All notable changes to this project are documented in this file.
 - Host skill `discover-terrahash-listing` for the Agentic Market listing
   <https://agentic.market/services/x402-rynocrypto-com>. The client still
   detects HTTP 402 and does not pay.
+- `docs/x402-paid-mcp-facts.md` plus `scripts/validate_x402_facts.py` so
+  README / skills / boundaries cannot silently drift from the live paid
+  offer.
 
 ### Changed
 
-- README agent prompt points at <https://discovery.rynocrypto.com/> and
-  `/skills/terrahash-btc-insights/SKILL.md`. It matches that site's
-  suggested prompt and does not state a price. `tools/list` on the paid
-  path returns input schemas for 38 tools. A `tools/call` with invalid
-  arguments is HTTP 400 JSON-RPC `-32602` before any payment.
-- Paid BTC Insights MCP (`POST /v1/paid/mcp/btc-insights`): Exact **$0.01** /
-  10000 atomic USDC on `eip155:8453` buys a 1-hour session of 10 `tools/call`
-  ($0.001 per call). The Worker returns `X-TerraHash-Session-Token`; send it
-  on later calls. `initialize`, `tools/list`, and `ping` are free (gateway);
-  only `tools/call` is paid. Stock streamable-HTTP MCP clients
-  (`Accept: application/json, text/event-stream`) are supported. Source:
-  terrahash-cloudflare PR #110 (`f507e8a`). Merge these docs after that
-  gateway change is deployed to production.
+- README agent prompt, skills, and production docs match live paid MCP:
+  Exact **$0.005** / **5000** atomic USDC on `eip155:8453` **per
+  `tools/call`** (no session), payTo
+  `0x52d046b281e630aA20f89E7e82d9B1F5cBc0CaC4`, paid URL
+  `https://x402.rynocrypto.com/v1/paid/mcp/btc-insights`, exactly **8**
+  public gateway tools. Do not advertise 38 tools as publicly callable.
+  Invalid `tools/call` arguments remain HTTP 400 JSON-RPC `-32602` before
+  payment.
 
 ## [0.1.0] — Unreleased
 

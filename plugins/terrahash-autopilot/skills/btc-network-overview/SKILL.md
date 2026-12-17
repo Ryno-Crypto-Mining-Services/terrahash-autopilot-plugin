@@ -12,12 +12,15 @@ An agent skill (Agent Skills `SKILL.md` convention). Guidance only.
 ## Purpose
 
 Call BTC Insights tool `get_network_overview` for a current network metrics
-snapshot (`network:read`).
+snapshot (`network:read`). This id is one of the exactly 8 publicly payable
+tools on `https://x402.rynocrypto.com/v1/paid/mcp/btc-insights`
+(`eip155:8453`, Exact **5000** / **$0.005** per `tools/call`, no session).
 
 ## Prerequisites
 
 - MCP host connected per `connect-btc-insights-mcp`.
-- Upstream permission `network:read` enforced server-side.
+- Upstream permission `network:read` enforced server-side (free/OBO), or a
+  paid Exact settlement when calling the x402 path.
 
 ## Inputs
 
