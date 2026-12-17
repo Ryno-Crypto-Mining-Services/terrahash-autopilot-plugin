@@ -8,6 +8,7 @@
 - [ ] `python3 scripts/validate_skills.py` passes
 - [ ] `python3 scripts/validate_mcp_json.py` passes
 - [ ] `python3 scripts/validate_pins.py` passes
+- [ ] `python3 scripts/validate_x402_facts.py` passes
 - [ ] `python3 scripts/validate_store.py` passes
 - [ ] No invented public FQDNs / no secrets committed
 - [ ] No LICENSE or CODEOWNERS changes without Elvis approval

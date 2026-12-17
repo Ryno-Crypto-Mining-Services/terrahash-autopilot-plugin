@@ -3,7 +3,11 @@
 Verified public production facts for BTC Insights MCP and x402. Host config in
 this repository still uses `${AUTOPILOT_MCP_URL}` / `${BTC_INSIGHTS_MCP_URL}`
 placeholders — operators set values from this page. Do not invent additional
-FQDNs. Do not paste secrets, full payTo addresses, or unpaid origin bypasses.
+FQDNs. Do not paste secrets or unpaid origin bypasses.
+
+Plugin-facing paid-MCP constants (amount, payTo, exactly 8 tools) are also
+locked in [`x402-paid-mcp-facts.md`](./x402-paid-mcp-facts.md) and checked by
+`scripts/validate_x402_facts.py` so README / skills cannot silently drift.
 
 **Open for business** means BTC Insights MCP is public and consumable via
 **x402 paid MCP** (not product HTTP settle, Coinbase intake, or Bazaar).
@@ -29,36 +33,49 @@ admin diagnostics. They are not the customer front door.
 | Paid MCP path | `POST https://x402.rynocrypto.com/v1/paid/mcp/btc-insights` |
 | Unpaid challenge | HTTP **402** + Exact payment required |
 | Network | `eip155:8453` (Base mainnet) |
-| Amount | `10000` atomic USDC (**$0.01**) for a 1-hour session of 10 `tools/call` (**$0.001** per call) |
-| Session token | Worker response header `X-TerraHash-Session-Token` (signed); send on later calls |
+| Amount | `5000` atomic USDC (**$0.005**) **per `tools/call`** |
+| Session | **None** — each `tools/call` requires its own payment |
 | Free methods | `initialize`, `tools/list`, `ping` (answered by the gateway) |
 | Paid methods | `tools/call` only |
+| Public paid tools | Exactly **8** (gateway catalog names below) |
 | Clients | Stock streamable-HTTP MCP (`Accept: application/json, text/event-stream`) |
-| payTo | seller address ending in `CaC4` (last-4 only in docs) |
+| payTo | `0x52d046b281e630aA20f89E7e82d9B1F5cBc0CaC4` |
+| Agentic Market listing | <https://agentic.market/services/x402-rynocrypto-com> |
 
-Product HTTP routes (for example `GET /v1/paid/insights/network-overview`) also
-challenge Exact `10000` / **$0.01**. That is a **different path** (product HTTP
-settle, not a paid MCP session) and is **not** the open-for-business definition
-for this connector.
+Do **not** advertise 38 tools as publicly callable on this path.
+
+Product HTTP routes (for example `GET /v1/paid/insights/network-overview`) may
+still use a different Exact amount. That is a **different path** (product HTTP
+settle, not paid MCP) and is **not** the open-for-business definition for this
+connector.
+
+## Public paid tools (exactly 8)
+
+Paid MCP `tools/list` and unpaid 402 bazaar enums expose these gateway catalog
+names only:
+
+1. `get_braiins_spot_orderbook`
+2. `get_braiins_spot_trades`
+3. `get_braiins_spot_bars`
+4. `get_braiins_spot_stats`
+5. `get_braiins_spot_settings`
+6. `get_derivatives_orderbook`
+7. `get_pool_hashrate`
+8. `get_network_overview`
 
 ## Paid `tools/call` shape
 
 Paid MCP verifies and canaries must send a real allowlisted MCP
-`tools/call` with `params.name` set to a catalog tool id. Never send a bare
-`{"method":"tools/call"}` body.
+`tools/call` with `params.name` set to one of the eight ids above. Never send
+a bare `{"method":"tools/call"}` body.
 
-Verified canary / paid-verify tool:
+Verified canary / paid-verify tool on this path:
 
-- `get_network_hashrate` — grant canary and paid verify used this successfully
+- `get_network_overview`
 
-Other BTC Insights catalog ids the client allowlists (skills cover a subset):
-
-- `get_current_hashprice`, `get_hashprice`, `get_hashprice_volatility`
-- `get_network_overview`, `get_network_difficulty`, `get_network_difficulty_adjustment`
-- `get_asic_models`, `get_asic_energy_calc`, `calculate_mining_economics`
-- `get_coingecko_btc_price`
-
-Upstream `catalog.yaml` wins on conflict.
+Upstream gateway `allowedTools` / catalog wins on conflict. Free/OBO registry
+may expose additional catalog ids that are **not** publicly payable on the
+x402 path — do not advertise those as the paid public set.
 
 ## This client and payment
 

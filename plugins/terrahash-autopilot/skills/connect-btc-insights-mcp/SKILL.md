@@ -14,7 +14,8 @@ schema and not an A2A wire artifact.
 ## Purpose
 
 Configure a host to call **BTC Insights** MCP tools. Capability facts live in
-upstream `catalog.yaml`; this plugin must not invent tool ids.
+upstream `catalog.yaml` / the gateway paid allowlist; this plugin must not
+invent tool ids.
 
 ## Upstream evidence
 
@@ -39,25 +40,36 @@ Customers never Tailscale. Prefer Cloudflare public names:
   `https://mcp-gateway.rynocrypto.com/registry/btc-insights/`
 - Paid MCP via x402:
   `POST https://x402.rynocrypto.com/v1/paid/mcp/btc-insights`
-  - Unpaid → HTTP **402** Exact on `eip155:8453`, amount **10000** ($0.01)
-    for a 1-hour session of 10 `tools/call` ($0.001 per call), payTo ending
-    `CaC4`
+  - Unpaid → HTTP **402** Exact on `eip155:8453`, amount **5000** ($0.005)
+    **per `tools/call`** (no session), payTo
+    `0x52d046b281e630aA20f89E7e82d9B1F5cBc0CaC4`
   - `initialize`, `tools/list`, and `ping` are free; only `tools/call` is paid
-  - After payment, send `X-TerraHash-Session-Token` from the Worker response
-  - Paid `tools/call` must include allowlisted `params.name` (for example
-    `get_network_hashrate`) — never a bare `tools/call`
+  - Each paid call needs its own Exact payment (no session token)
+  - Paid `tools/call` must include allowlisted `params.name` from the
+    exactly-8 public set (for example `get_network_overview`) — never a bare
+    `tools/call`
+  - Do **not** advertise 38 tools as publicly callable on this path
 
-Open for business = that paid MCP path (not product HTTP settle). Full table:
-repository `docs/production-endpoints.md`.
+Open for business = that paid MCP path (not product HTTP settle). Full table
+and drift lock: repository `docs/production-endpoints.md` and
+`docs/x402-paid-mcp-facts.md`.
 
 Loopback and Tailscale MagicDNS remain operator/local patterns only.
 
 ## Catalog authority
 
-Use catalog tool ids such as:
+**Public paid tools (exactly 8):**
 
-- `get_current_hashprice`, `get_hashprice`, `get_hashprice_volatility`
-- `get_network_overview`, `get_network_hashrate`
+- `get_braiins_spot_orderbook`, `get_braiins_spot_trades`,
+  `get_braiins_spot_bars`, `get_braiins_spot_stats`,
+  `get_braiins_spot_settings`
+- `get_derivatives_orderbook`
+- `get_pool_hashrate`
+- `get_network_overview`
+
+Free/OBO registry may expose additional catalog ids (for example
+`get_current_hashprice`). Those are **not** the paid public set — do not
+advertise them as payable on the x402 path.
 
 Do not hand-edit generated upstream schemas or invent aliases without a mapping
 table.
@@ -77,10 +89,11 @@ table.
 
 ## Related skills
 
-- `btc-hashprice-read`
-- `btc-network-overview`
+- `btc-hashprice-read` (free/OBO catalog tools when exposed)
+- `btc-network-overview` (`get_network_overview` — also on the paid set)
 
 ## Related MCP artifacts
 
 - Host config: this plugin's `mcp.json` → server `btc-insights` → `${BTC_INSIGHTS_MCP_URL}`
 - Upstream catalog: `src/btc_insights_mcp_server/catalog.yaml`
+- Paid allowlist SoT: gateway `paid-routes.json` / `docs/x402-paid-mcp-facts.md`

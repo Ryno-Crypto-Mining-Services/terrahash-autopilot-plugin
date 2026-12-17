@@ -13,16 +13,24 @@ an MCP schema.
 
 ## Purpose
 
-Call BTC Insights catalog tools for hashprice:
+Call BTC Insights catalog tools for hashprice on the **free/OBO registry**
+when that catalog exposes them (not the paid public set of exactly 8
+gateway tools):
 
 - `get_current_hashprice` — current hashprice for a hash unit
 - `get_hashprice` — time series for span/bucket/currency/hashunit
 
 Related (optional): `get_hashprice_volatility` (30-day rolling volatility).
 
+These ids are **not** among the eight publicly payable tools on
+`https://x402.rynocrypto.com/v1/paid/mcp/btc-insights`. For the paid path,
+use a tool from `docs/x402-paid-mcp-facts.md` (for example
+`get_network_overview` via `btc-network-overview`).
+
 ## Prerequisites
 
-- MCP host connected per `connect-btc-insights-mcp`.
+- MCP host connected per `connect-btc-insights-mcp` to a surface that
+  advertises these catalog tools (typically free/OBO registry).
 - Caller holds upstream `market:read` (server-enforced).
 
 ## Inputs (typical)
