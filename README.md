@@ -136,3 +136,35 @@ python3 scripts/validate_pins.py
 python3 scripts/validate_store.py
 python3 scripts/validate_x402_facts.py
 ```
+
+## Architecture
+
+The diagram below shows how the plugin client connects an agent host to the Autopilot and BTC Insights MCP servers.
+
+```mermaid
+flowchart LR
+  host["Agent host<br/>(for example Cursor)"]
+  subgraph plugin["terrahash-autopilot plugin"]
+    skills["Cursor skills"]
+    cfg["mcp.json<br/>URL placeholders"]
+    subgraph core["autopilot-plugin client (autopilot_client_core)"]
+      cli["cli"]
+      client["AutopilotClient<br/>server ids: autopilot, btc-insights"]
+      allow["allowlist<br/>read-only tools only"]
+      transport["transport<br/>streamable HTTP, pinned MCP revision"]
+    end
+  end
+  ap["Autopilot MCP server"]
+  bi["BTC Insights MCP server"]
+
+  host --> skills
+  host --> cfg
+  skills --> cli
+  cli --> client
+  client --> allow
+  client --> transport
+  transport -->|"MCP over streamable HTTP"| ap
+  transport -->|"MCP over streamable HTTP"| bi
+```
+
+Component table, labels and provenance: [docs/architecture.md](docs/architecture.md).
