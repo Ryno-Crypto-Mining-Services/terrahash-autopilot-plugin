@@ -77,7 +77,7 @@ Copy this prompt into the host agent. Full instructions are at
 ```text
 Read the full instructions at https://discovery.rynocrypto.com/ and the agent skill at https://discovery.rynocrypto.com/skills/terrahash-btc-insights/SKILL.md.
 
-Connect to the TerraHash BTC Insights MCP endpoint at https://x402.rynocrypto.com/v1/paid/mcp/btc-insights. Call tools/list (free). For a paid tools/call, handle the HTTP 402 PAYMENT-REQUIRED challenge with Exact USDC on Base (eip155:8453): amount 5000 atomic ($0.005) per tools/call, no session, payTo 0x52d046b281e630aA20f89E7e82d9B1F5cBc0CaC4. The paid path exposes exactly 8 tools (get_braiins_spot_orderbook, get_braiins_spot_trades, get_braiins_spot_bars, get_braiins_spot_stats, get_braiins_spot_settings, get_derivatives_orderbook, get_pool_hashrate, get_network_overview). Do not advertise or call tools outside that set on the paid path. Do not control miners, pools, power, firmware, trading, or withdrawals.
+Connect to the TerraHash BTC Insights MCP endpoint at https://x402.rynocrypto.com/v1/paid/mcp/btc-insights. Call tools/list (free). For a paid tools/call, handle the HTTP 402 PAYMENT-REQUIRED challenge with Exact USDC on Base (eip155:8453): amount 5000 atomic ($0.005) per tools/call, no session, payTo 0x01c212d62800Dcf8aF19f5E8b5b62C59096b22C6. The paid path exposes exactly 8 tools (get_braiins_spot_orderbook, get_braiins_spot_trades, get_braiins_spot_bars, get_braiins_spot_stats, get_braiins_spot_settings, get_derivatives_orderbook, get_pool_hashrate, get_network_overview). Do not advertise or call tools outside that set on the paid path. Do not control miners, pools, power, firmware, trading, or withdrawals.
 
 A tools/call with invalid arguments is rejected with HTTP 400 and JSON-RPC error -32602 before any payment.
 ```
@@ -105,7 +105,7 @@ from that page (or loopback for local demos).
 | Autopilot MCP `network_market_brief` | Not published |
 | Autopilot A2A `message/send` and `tasks/get` | Not published |
 | Free registry BTC Insights MCP | No x402 charge on the registry path |
-| Paid MCP `POST /v1/paid/mcp/btc-insights` (production) | Exact **5000** atomic USDC (**$0.005**) on `eip155:8453` **per `tools/call`** (no session); payTo `0x52d046b281e630aA20f89E7e82d9B1F5cBc0CaC4`; exactly 8 public tools |
+| Paid MCP `POST /v1/paid/mcp/btc-insights` (production) | Exact **5000** atomic USDC (**$0.005**) on `eip155:8453` **per `tools/call`** (no session); payTo `0x01c212d62800Dcf8aF19f5E8b5b62C59096b22C6`; exactly 8 public tools |
 | Same path on Agentic Market | Listing <https://agentic.market/services/x402-rynocrypto-com> — quote the live unpaid challenge above, not a stale catalog average |
 
 `initialize`, `tools/list`, and `ping` are free (gateway). Only `tools/call`

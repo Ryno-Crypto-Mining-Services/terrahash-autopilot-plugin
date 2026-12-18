@@ -39,7 +39,7 @@ admin diagnostics. They are not the customer front door.
 | Paid methods | `tools/call` only |
 | Public paid tools | Exactly **8** (gateway catalog names below) |
 | Clients | Stock streamable-HTTP MCP (`Accept: application/json, text/event-stream`) |
-| payTo | `0x52d046b281e630aA20f89E7e82d9B1F5cBc0CaC4` |
+| payTo | `0x01c212d62800Dcf8aF19f5E8b5b62C59096b22C6` |
 | Agentic Market listing | <https://agentic.market/services/x402-rynocrypto-com> |
 
 Do **not** advertise 38 tools as publicly callable on this path.

@@ -13,7 +13,7 @@ PAID_URL = "https://x402.rynocrypto.com/v1/paid/mcp/btc-insights"
 NETWORK = "eip155:8453"
 AMOUNT_ATOMIC = "5000"
 AMOUNT_USD = "$0.005"
-PAY_TO = "0x52d046b281e630aA20f89E7e82d9B1F5cBc0CaC4"
+PAY_TO = "0x01c212d62800Dcf8aF19f5E8b5b62C59096b22C6"
 LISTING_URL = "https://agentic.market/services/x402-rynocrypto-com"
 
 PAID_TOOLS = (

@@ -42,7 +42,7 @@ Customers never Tailscale. Prefer Cloudflare public names:
   `POST https://x402.rynocrypto.com/v1/paid/mcp/btc-insights`
   - Unpaid → HTTP **402** Exact on `eip155:8453`, amount **5000** ($0.005)
     **per `tools/call`** (no session), payTo
-    `0x52d046b281e630aA20f89E7e82d9B1F5cBc0CaC4`
+    `0x01c212d62800Dcf8aF19f5E8b5b62C59096b22C6`
   - `initialize`, `tools/list`, and `ping` are free; only `tools/call` is paid
   - Each paid call needs its own Exact payment (no session token)
   - Paid `tools/call` must include allowlisted `params.name` from the

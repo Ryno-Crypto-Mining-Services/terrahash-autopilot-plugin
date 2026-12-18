@@ -12,7 +12,7 @@ strings or reintroduce stale session / $0.01 / 38-tool wording.
 | Amount (atomic USDC) | `5000` |
 | Amount (USD) | `$0.005` |
 | Billing | **Per `tools/call`** — no session grant; each call needs its own payment |
-| payTo | `0x52d046b281e630aA20f89E7e82d9B1F5cBc0CaC4` |
+| payTo | `0x01c212d62800Dcf8aF19f5E8b5b62C59096b22C6` |
 | Public paid tools | Exactly **8** (gateway catalog names below) |
 | Agentic Market listing | <https://agentic.market/services/x402-rynocrypto-com> |
 

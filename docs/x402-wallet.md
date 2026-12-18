@@ -74,7 +74,7 @@ When a host hits production paid MCP without payment, expect HTTP **402**
 Exact on `eip155:8453` for **5000** atomic USDC (**$0.005**) **per
 `tools/call`** (no session) at
 `POST https://x402.rynocrypto.com/v1/paid/mcp/btc-insights`, payTo
-`0x52d046b281e630aA20f89E7e82d9B1F5cBc0CaC4`. `initialize`, `tools/list`,
+`0x01c212d62800Dcf8aF19f5E8b5b62C59096b22C6`. `initialize`, `tools/list`,
 and `ping` are free; only `tools/call` is paid. Each paid call needs its own
 payment. Paid calls must use a real allowlisted `tools/call` with
 `params.name` from the exactly-8 public set (for example

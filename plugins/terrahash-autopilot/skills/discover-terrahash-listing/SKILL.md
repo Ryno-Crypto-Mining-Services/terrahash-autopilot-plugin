@@ -56,7 +56,7 @@ marketplace catalog average is not authorization to spend and may lag.
   `docs/x402-paid-mcp-facts.md` publish the unpaid challenge on that path
   as Exact **5000** atomic USDC (**$0.005**) on `eip155:8453` **per
   `tools/call`** (no session), payTo
-  `0x52d046b281e630aA20f89E7e82d9B1F5cBc0CaC4`, with exactly 8 public
+  `0x01c212d62800Dcf8aF19f5E8b5b62C59096b22C6`, with exactly 8 public
   paid tools. Prefer those facts over any stale marketplace average.
 - Autopilot MCP and Autopilot A2A have no published price on the listing
   or in this repository. Leave them unpublished.
