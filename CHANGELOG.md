@@ -18,11 +18,15 @@ All notable changes to this project are documented in this file.
 - README agent prompt, skills, and production docs match live paid MCP:
   Exact **$0.005** / **5000** atomic USDC on `eip155:8453` **per
   `tools/call`** (no session), payTo
-  `0x52d046b281e630aA20f89E7e82d9B1F5cBc0CaC4`, paid URL
+  `0x01c212d62800Dcf8aF19f5E8b5b62C59096b22C6`, paid URL
   `https://x402.rynocrypto.com/v1/paid/mcp/btc-insights`, exactly **8**
   public gateway tools. Do not advertise 38 tools as publicly callable.
   Invalid `tools/call` arguments remain HTTP 400 JSON-RPC `-32602` before
   payment.
+- Paid MCP x402 `payTo` wallet switched from
+  `0x52d046b281e630aA20f89E7e82d9B1F5cBc0CaC4` (last4 `CaC4`) to
+  `0x01c212d62800Dcf8aF19f5E8b5b62C59096b22C6` (last4 `22C6`) across
+  docs, rules, skills, fixtures, and `scripts/validate_x402_facts.py`.
 
 ## [0.1.0] — Unreleased
 
