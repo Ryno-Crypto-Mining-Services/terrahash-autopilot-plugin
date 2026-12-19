@@ -4,6 +4,8 @@
 
 # terrahash-autopilot-plugin
 [![TerraHash BTC Insights MCP connector – tool definition quality and endpoint health on Glama](https://glama.ai/mcp/connectors/com.rynocrypto.x402/terra-hash-btc-insights/badges/score.svg)](https://glama.ai/mcp/connectors/com.rynocrypto.x402/terra-hash-btc-insights)
+[![SealKeeper SEAL](https://api.sealkeeper.run/v1/agents/n6-uNon9iIxp3h7jZX329Q4j6IgTSYBOd84q3X2NesU/badge.svg)](https://sealkeeper.run/agents/rynocrypto.com/x402-rynocrypto-com)
+[![SealKeeper SEAL](https://api.sealkeeper.run/v1/agents/dImNCEi1raUXjVcdsIQXA70C_mtnlDXs8Dc11sYz41U/badge.svg)](https://sealkeeper.run/agents/rynocrypto.com/x402-rynocrypto-com-1a9575)
 
 Host connector for TerraHash Autopilot and BTC Insights. It ships Cursor
 skills, URL placeholders, and the `autopilot-plugin` client. The client
