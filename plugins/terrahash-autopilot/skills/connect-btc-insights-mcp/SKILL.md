@@ -94,6 +94,6 @@ table.
 
 ## Related MCP artifacts
 
-- Host config: this plugin's `mcp.json` → server `btc-insights` → `${BTC_INSIGHTS_MCP_URL}`
+- Host config: this plugin's `mcp.json` and `.mcp.json` → server `btc-insights` → `${BTC_INSIGHTS_MCP_URL}`
 - Upstream catalog: `src/btc_insights_mcp_server/catalog.yaml`
 - Paid allowlist SoT: gateway `paid-routes.json` / `docs/x402-paid-mcp-facts.md`

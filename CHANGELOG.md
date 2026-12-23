@@ -4,8 +4,19 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+Targets Autopilot client-core **0.1.0** copied from `terrahash-autopilot`
+`packages/client-core` at `66c477fc3721ddf0b79f5dcd0c412b524cf51f7e`
+(`apps/autopilot-mcp` 0.1.0 evidence SHA
+`5d5fb3e952bbe2df50ea2453f9bb309f17796d72`). MCP pin stays `2025-06-18`.
+
 ### Added
 
+- Grok/xAI listing-gap package updates (ENG-109): optional
+  `AUTOPILOT_MCP_URL`, public BTC Insights registry default, square PNG
+  logo, privacy/terms README links, dual `mcp.json` + `.mcp.json`, and
+  [`docs/marketplace-reviewer.md`](docs/marketplace-reviewer.md). The
+  reviewer doc follows the reviewer-facing Technical Writer draft, links
+  privacy and terms, and leaves the reviewer-account step as an open item.
 - Host skill `discover-terrahash-listing` for the Agentic Market listing
   <https://agentic.market/services/x402-rynocrypto-com>. The client still
   detects HTTP 402 and does not pay.
@@ -15,6 +26,13 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- Plugin manifest logo now points at
+  `assets/terrahash-autopilot-logo.png` (1600x1600 RGB PNG on a solid dark
+  plate). Marketplace metadata no longer advertises the paid x402 URL.
+- Shipped `mcp.json` and `.mcp.json` now expose only the customer
+  `btc-insights` server. Leaving the operator Autopilot server in those
+  files made hosts interpolate unset `${AUTOPILOT_MCP_URL}` as a literal
+  URL. Operators still use `fixtures/mcp.example.json` for loopback.
 - README agent prompt, skills, and production docs match live paid MCP:
   Exact **$0.005** / **5000** atomic USDC on `eip155:8453` **per
   `tools/call`** (no session), payTo

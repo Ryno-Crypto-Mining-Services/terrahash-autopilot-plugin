@@ -77,7 +77,9 @@ stop.
 
 Write config with URL placeholders only. `autopilot-plugin init` and
 `autopilot-plugin init --mcp-json servers.json` must leave host config in
-this shape. Do not add an Authorization header, a bearer token, or any
+this shape for operator use. Shipped plugin `mcp.json` / `.mcp.json` list
+only `btc-insights` so a customer install can leave `AUTOPILOT_MCP_URL`
+unset. Do not add an Authorization header, a bearer token, or any
 other credential field.
 
 ```json

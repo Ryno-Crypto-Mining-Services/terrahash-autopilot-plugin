@@ -8,7 +8,7 @@
   "homepage": "https://github.com/Ryno-Crypto-Mining-Services/terrahash-autopilot-plugin",
   "repository": "https://github.com/Ryno-Crypto-Mining-Services/terrahash-autopilot-plugin",
   "license": "Apache-2.0",
-  "logo": "assets/logo.jpg",
+  "logo": "assets/terrahash-autopilot-logo.png",
   "keywords": [
     "terrahash",
     "autopilot",
@@ -24,14 +24,15 @@
       "AUTOPILOT_MCP_URL": {
         "type": "string",
         "title": "Autopilot MCP URL",
-        "description": "HTTP MCP base URL for Autopilot (e.g. http://127.0.0.1:18100/mcp for local demos). Shipped config keeps a placeholder only."
+        "description": "Optional operator/debug HTTP MCP base URL for Autopilot (e.g. http://127.0.0.1:18100/mcp for local demos). Not required for a customer marketplace install. Shipped mcp.json and .mcp.json do not interpolate this variable."
       },
       "BTC_INSIGHTS_MCP_URL": {
         "type": "string",
         "title": "BTC Insights MCP URL",
-        "description": "HTTP MCP base URL for BTC Insights. Production free/OBO registry path is https://mcp-gateway.rynocrypto.com/registry/btc-insights/; paid MCP is via https://x402.rynocrypto.com/v1/paid/mcp/btc-insights. Shipped config keeps a placeholder only."
+        "default": "https://mcp-gateway.rynocrypto.com/registry/btc-insights/",
+        "description": "HTTP MCP base URL for BTC Insights. Production free/OBO registry path is https://mcp-gateway.rynocrypto.com/registry/btc-insights/. Shipped config keeps a placeholder only."
       }
     },
-    "required": ["AUTOPILOT_MCP_URL", "BTC_INSIGHTS_MCP_URL"]
+    "required": ["BTC_INSIGHTS_MCP_URL"]
   }
 }

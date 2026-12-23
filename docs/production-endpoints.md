@@ -1,9 +1,10 @@
 # Production endpoints (verified)
 
-Verified public production facts for BTC Insights MCP and x402. Host config in
-this repository still uses `${AUTOPILOT_MCP_URL}` / `${BTC_INSIGHTS_MCP_URL}`
-placeholders — operators set values from this page. Do not invent additional
-FQDNs. Do not paste secrets or unpaid origin bypasses.
+Verified public production facts for BTC Insights MCP and x402. Shipped
+plugin `mcp.json` and `.mcp.json` use the `${BTC_INSIGHTS_MCP_URL}`
+placeholder. Operators who need Autopilot MCP still set
+`AUTOPILOT_MCP_URL`. Do not invent additional FQDNs. Do not paste secrets
+or unpaid origin bypasses.
 
 Plugin-facing paid-MCP constants (amount, payTo, exactly 8 tools) are also
 locked in [`x402-paid-mcp-facts.md`](./x402-paid-mcp-facts.md) and checked by

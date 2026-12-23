@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "btc-insights": {
+      "url": "${BTC_INSIGHTS_MCP_URL}"
+    }
+  }
+}

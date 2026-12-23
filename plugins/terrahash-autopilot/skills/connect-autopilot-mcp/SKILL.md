@@ -26,7 +26,8 @@ verified tool surface. Do not stand up a second MCP server in this plugin repo.
 ## Prerequisites
 
 - Autopilot MCP is reachable on an **operator-supplied** URL.
-- Plugin / host variable `AUTOPILOT_MCP_URL` is set (see this plugin's `mcp.json`).
+- Operator has added an Autopilot MCP server and set `AUTOPILOT_MCP_URL`.
+  Shipped plugin `mcp.json` / `.mcp.json` do not include that server.
 - Prefer loopback for local demos: `http://127.0.0.1:18100/mcp`.
 - Tailscale MagicDNS is an operator pattern only (customers never Tailscale):
   `http://terrahash-autopilot-mcp.<tailnet>:18100/mcp`.
@@ -60,5 +61,6 @@ The client that negotiates MCP `2025-06-18` is the `autopilot-plugin` command in
 
 ## Related MCP artifacts
 
-- Host config: this plugin's `mcp.json` → server `autopilot` → `${AUTOPILOT_MCP_URL}`
-- Example filled values: `fixtures/mcp.example.json` in this plugin
+- Shipped `mcp.json` / `.mcp.json` do not include the Autopilot server.
+  Customer marketplace install leaves `AUTOPILOT_MCP_URL` unset.
+- Operator loopback example: `fixtures/mcp.example.json` in this plugin
