@@ -17,7 +17,7 @@ The primary architecture diagram is inline in the `## Architecture` section of [
 
 | Component | Evidence | Label |
 |---|---|---|
-| Host config | `plugins/terrahash-autopilot/mcp.json` defines `autopilot` and `btc-insights` servers with URL placeholders | [VERIFIED IMPLEMENTATION] |
+| Host config | `plugins/terrahash-autopilot/mcp.json` and `.mcp.json` define `autopilot` and `btc-insights` servers with URL placeholders | [VERIFIED IMPLEMENTATION] |
 | Client scope | `client.py` docstring: "Discover the two MCP servers, list allowlisted tools, and call one of them."; `split_tool` accepts server ids `autopilot` and `btc-insights` only | [VERIFIED IMPLEMENTATION] |
 | Allowlist | `client.py` raises "tool is not allowlisted for read-only calls" | [VERIFIED IMPLEMENTATION] |
 | Transport | `transport.py`: streamable HTTP via the MCP SDK; protocol header pinned; session ended with DELETE | [VERIFIED IMPLEMENTATION] |

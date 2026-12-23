@@ -30,6 +30,16 @@ python3 -m pip install "git+https://github.com/Ryno-Crypto-Mining-Services/terra
 
 `autopilot-plugin init` writes `autopilot-plugin.yaml`. The file stores environment variable names, not secret values.
 
+A customer marketplace install does not need `AUTOPILOT_MCP_URL`. Autopilot
+MCP stays operator/debug only. For the public BTC Insights registry path:
+
+```sh
+export AUTOPILOT_TENANT_ID=local
+export BTC_INSIGHTS_MCP_URL=https://mcp-gateway.rynocrypto.com/registry/btc-insights/
+```
+
+Operators running loopback demos can also set:
+
 ```sh
 export AUTOPILOT_TENANT_ID=local
 export AUTOPILOT_MCP_URL=http://127.0.0.1:18100/mcp
@@ -39,6 +49,12 @@ autopilot-plugin doctor
 autopilot-plugin list-services
 autopilot-plugin call btc-insights.get_current_hashprice --arg currency=USD --arg hashunit=PHS
 ```
+
+Host MCP files: `mcp.json` (Grok Build Agents Window) and `.mcp.json`
+(Grok Build CLI marketplace) keep URL placeholders only.
+
+Privacy: <https://rynocrypto.com/privacy/>. Terms:
+<https://rynocrypto.com/terms/>.
 
 `init --mcp-json servers.json` writes host `mcpServers` entries with URL placeholders only. It does not write an Authorization header. Hosts must not attach `BTC_INSIGHTS_MCP_TOKEN`. That file must be a different path from the config. The same path is refused before either file is written. That file does not negotiate a protocol revision. The supported client is `autopilot-plugin`.
 

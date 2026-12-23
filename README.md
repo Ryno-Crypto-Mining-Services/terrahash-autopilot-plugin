@@ -66,9 +66,21 @@ repository**, then install **terrahash-autopilot**. Without a team
 marketplace, copy `plugins/terrahash-autopilot` to
 `~/.cursor/plugins/local/terrahash-autopilot` and reload Cursor.
 
-Set `AUTOPILOT_MCP_URL` and `BTC_INSIGHTS_MCP_URL` in the operator
-environment or under **Plugins → Configure**. Generated host config keeps
-those names as `${AUTOPILOT_MCP_URL}` and `${BTC_INSIGHTS_MCP_URL}`.
+A customer marketplace install does not need `AUTOPILOT_MCP_URL`. That
+variable is operator/debug only (loopback or private). Set
+`BTC_INSIGHTS_MCP_URL` to the public registry path
+`https://mcp-gateway.rynocrypto.com/registry/btc-insights/` in the operator
+environment or under **Plugins → Configure**. The plugin manifest defaults
+that customer URL. Generated host config keeps `${AUTOPILOT_MCP_URL}` and
+`${BTC_INSIGHTS_MCP_URL}` placeholders in both `mcp.json` (Grok Build
+Agents Window) and `.mcp.json` (Grok Build CLI marketplace).
+
+Privacy: <https://rynocrypto.com/privacy/>. Terms:
+<https://rynocrypto.com/terms/>.
+
+Marketplace reviewers can follow
+[`docs/marketplace-reviewer.md`](docs/marketplace-reviewer.md) without
+secrets or new accounts.
 
 ## Agent prompt
 
@@ -101,7 +113,8 @@ Exact challenge amount, and tool-call shape:
 
 Host config in this repo still uses `${AUTOPILOT_MCP_URL}` and
 `${BTC_INSIGHTS_MCP_URL}` placeholders. Operators set them to an approved URL
-from that page (or loopback for local demos).
+from that page (or loopback for local demos). Customer installs use the
+public BTC Insights registry path and do not need `AUTOPILOT_MCP_URL`.
 
 ## Prices
 
@@ -142,6 +155,9 @@ python3 scripts/validate_pins.py
 python3 scripts/validate_store.py
 python3 scripts/validate_x402_facts.py
 ```
+
+Privacy policy: <https://rynocrypto.com/privacy/>  
+Terms of service: <https://rynocrypto.com/terms/>
 
 ## Architecture
 

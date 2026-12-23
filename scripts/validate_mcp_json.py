@@ -12,7 +12,12 @@ from typing import Iterable, Mapping
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_ROOT = ROOT / "plugins" / "terrahash-autopilot"
 MCP_JSON = PLUGIN_ROOT / "mcp.json"
+DOT_MCP_JSON = PLUGIN_ROOT / ".mcp.json"
 PLUGIN_JSON = PLUGIN_ROOT / ".cursor-plugin" / "plugin.json"
+PAID_X402_HOST = "x402.rynocrypto.com"
+CUSTOMER_BTC_INSIGHTS_URL = (
+    "https://mcp-gateway.rynocrypto.com/registry/btc-insights/"
+)
 EXAMPLE_JSON = PLUGIN_ROOT / "fixtures" / "mcp.example.json"
 FIXTURES_DIR = ROOT / "fixtures"
 CLAUDE_REMOTE_JSON = FIXTURES_DIR / "claude-desktop.mcp-remote.example.json"
@@ -376,15 +381,75 @@ def validate_stdio_fixtures(fixture_paths: Iterable[Path]) -> None:
             validate_stdio_entry(name, entry)
 
 
+def _validate_mcp_document(
+    path: Path, label: str, properties: Mapping[str, object]
+) -> None:
+    mcp = _load_json(path)
+    if not isinstance(mcp, dict):
+        _fail(f"{label} must be an object")
+    servers = mcp.get("mcpServers")
+    if not isinstance(servers, dict):
+        _fail(f"{label} mcpServers must be an object")
+    for server_name in REQUIRED_SERVERS:
+        entry = servers.get(server_name)
+        if not isinstance(entry, dict):
+            _fail(f"{label} missing server {server_name}")
+        url = entry.get("url")
+        if not isinstance(url, str):
+            _fail(f"{label} {server_name}.url must be a string")
+        placeholders = PLACEHOLDER_RE.findall(url)
+        if not placeholders:
+            _fail(f"{label} {server_name}.url must use a ${{VAR}} placeholder")
+        for placeholder in placeholders:
+            if placeholder not in properties:
+                _fail(f"{label} uses undeclared variable {placeholder}")
+
+    raw_mcp = path.read_text(encoding="utf-8")
+    if "http://" in raw_mcp or "https://" in raw_mcp:
+        _fail(f"{label} must not embed concrete http(s) URLs; use placeholders")
+
+
+def _png_dimensions(path: Path) -> tuple[int, int]:
+    data = path.read_bytes()
+    if data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR":
+        _fail(f"{path.relative_to(ROOT)} is not a PNG")
+    width = int.from_bytes(data[16:20], "big")
+    height = int.from_bytes(data[20:24], "big")
+    return width, height
+
+
 def main() -> None:
     plugin = _load_json(PLUGIN_JSON)
-    mcp = _load_json(MCP_JSON)
     example = _load_json(EXAMPLE_JSON)
 
     if not isinstance(plugin, dict):
         _fail("plugin.json must be an object")
     if plugin.get("name") != "terrahash-autopilot":
         _fail("plugin.json name must be terrahash-autopilot")
+
+    raw_plugin = PLUGIN_JSON.read_text(encoding="utf-8")
+    if PAID_X402_HOST in raw_plugin:
+        _fail("plugin.json must not advertise the paid x402 endpoint")
+
+    logo = plugin.get("logo")
+    if not isinstance(logo, str) or not logo:
+        _fail("plugin.json logo must be a relative path")
+    if logo.startswith("/") or ".." in Path(logo).parts:
+        _fail("plugin.json logo must be a relative path inside the plugin")
+    logo_path = (PLUGIN_ROOT / logo).resolve()
+    try:
+        logo_path.relative_to(PLUGIN_ROOT.resolve())
+    except ValueError:
+        _fail("plugin.json logo must stay inside the plugin directory")
+    if not logo_path.is_file():
+        _fail(f"plugin.json logo is missing: {logo}")
+    suffix = logo_path.suffix.lower()
+    if suffix not in {".png", ".svg"}:
+        _fail("plugin.json logo must be a square PNG or SVG")
+    if suffix == ".png":
+        width, height = _png_dimensions(logo_path)
+        if width != height or width < 48:
+            _fail("plugin.json PNG logo must be square and at least 48x48")
 
     variables = plugin.get("variables")
     if not isinstance(variables, dict) or variables.get("type") != "object":
@@ -396,28 +461,28 @@ def main() -> None:
         if var_name not in properties:
             _fail(f"plugin.json missing variable {var_name}")
 
-    if not isinstance(mcp, dict):
-        _fail("mcp.json must be an object")
-    servers = mcp.get("mcpServers")
-    if not isinstance(servers, dict):
-        _fail("mcp.json mcpServers must be an object")
-    for server_name in REQUIRED_SERVERS:
-        entry = servers.get(server_name)
-        if not isinstance(entry, dict):
-            _fail(f"mcp.json missing server {server_name}")
-        url = entry.get("url")
-        if not isinstance(url, str):
-            _fail(f"mcp.json {server_name}.url must be a string")
-        placeholders = PLACEHOLDER_RE.findall(url)
-        if not placeholders:
-            _fail(f"mcp.json {server_name}.url must use a ${{VAR}} placeholder")
-        for placeholder in placeholders:
-            if placeholder not in properties:
-                _fail(f"mcp.json uses undeclared variable {placeholder}")
+    required = variables.get("required")
+    if not isinstance(required, list) or not all(isinstance(item, str) for item in required):
+        _fail("plugin.json variables.required must be a string array")
+    if "AUTOPILOT_MCP_URL" in required:
+        _fail("AUTOPILOT_MCP_URL must not be required for marketplace install")
+    if "BTC_INSIGHTS_MCP_URL" not in required:
+        _fail("BTC_INSIGHTS_MCP_URL must remain required")
+    btc_var = properties.get("BTC_INSIGHTS_MCP_URL")
+    if not isinstance(btc_var, dict):
+        _fail("plugin.json BTC_INSIGHTS_MCP_URL must be an object")
+    if btc_var.get("default") != CUSTOMER_BTC_INSIGHTS_URL:
+        _fail(
+            "plugin.json BTC_INSIGHTS_MCP_URL default must be the public "
+            "registry path"
+        )
 
-    raw_mcp = MCP_JSON.read_text(encoding="utf-8")
-    if "http://" in raw_mcp or "https://" in raw_mcp:
-        _fail("mcp.json must not embed concrete http(s) URLs; use placeholders")
+    _validate_mcp_document(MCP_JSON, "mcp.json", properties)
+    if not DOT_MCP_JSON.is_file():
+        _fail("missing plugins/terrahash-autopilot/.mcp.json for Grok Build CLI")
+    _validate_mcp_document(DOT_MCP_JSON, ".mcp.json", properties)
+    if MCP_JSON.read_bytes() != DOT_MCP_JSON.read_bytes():
+        _fail("mcp.json and .mcp.json must stay identical")
 
     if not isinstance(example, dict) or "mcpServers" not in example:
         _fail("plugins/terrahash-autopilot/fixtures/mcp.example.json must contain mcpServers")
@@ -427,7 +492,7 @@ def main() -> None:
         _fail("expected Claude Desktop mcp-remote fixture among stdio fixtures")
     validate_stdio_fixtures(stdio_fixtures)
 
-    print("OK: mcp.json and plugin.json variables consistent")
+    print("OK: mcp.json, .mcp.json, and plugin.json variables consistent")
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@ shipped in this repository.
 
 | Host | Support level | Mechanism |
 |---|---|---|
-| **Cursor** | Primary | Store index `.cursor-plugin/marketplace.json` → `plugins/terrahash-autopilot/` (manifest, `skills/`, `rules/`, `mcp.json`, `autopilot-plugin`) |
+| **Cursor** | Primary | Store index `.cursor-plugin/marketplace.json` → `plugins/terrahash-autopilot/` (manifest, `skills/`, `rules/`, `mcp.json`, `.mcp.json`, `autopilot-plugin`) |
 | **Claude Desktop / claude.ai** | First-class docs | Remote **Custom Connector** (HTTPS Streamable HTTP); local stdio via pinned `mcp-remote@0.17.4` |
 | **Claude Code** | Secondary | Clone or copy `plugins/terrahash-autopilot/skills/`; follow `AGENTS.md` / `CLAUDE.md`. No root Agent Plugins `plugin.json` |
 | **ChatGPT** | Docs-only research | Manual Custom MCP URL possible; no Agent Plugins / Actions package shipped — [`chatgpt.md`](./chatgpt.md) |
@@ -27,7 +27,8 @@ Autopilot Nexus (LibreChat) web UI is **out of MVP** (founder Phase D deferred).
    `plugins/terrahash-autopilot` to `~/.cursor/plugins/local/terrahash-autopilot`.
 2. Install the direct client when you want the pinned negotiator:
    `python3 -m pip install "./plugins/terrahash-autopilot"`, then `autopilot-plugin`.
-3. Set `AUTOPILOT_MCP_URL` and `BTC_INSIGHTS_MCP_URL` under Plugins → Configure.
+3. Set `BTC_INSIGHTS_MCP_URL` under Plugins → Configure. `AUTOPILOT_MCP_URL`
+   is optional and operator/debug only.
 4. Prefer loopback during local development:
    - Autopilot MCP: `http://127.0.0.1:18100/mcp`
    - Autopilot A2A (not via mcp.json): `http://127.0.0.1:18101/`
@@ -41,7 +42,9 @@ Autopilot Nexus (LibreChat) web UI is **out of MVP** (founder Phase D deferred).
 6. Tailscale MagicDNS pattern (operator-private / diagnostics only):
    `http://terrahash-autopilot-mcp.<tailnet>:18100/mcp`
 
-Shipped `plugins/terrahash-autopilot/mcp.json` keeps `${…}` placeholders.
+Shipped `plugins/terrahash-autopilot/mcp.json` and `.mcp.json` keep `${…}`
+placeholders. Agents Window discovers `mcp.json`. Grok Build CLI marketplace
+discovers `.mcp.json`.
 Loopback example values:
 `plugins/terrahash-autopilot/fixtures/mcp.example.json`.
 

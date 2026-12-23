@@ -27,8 +27,19 @@ in this repo.
 Paid MCP is the verified x402 host in `docs/production-endpoints.md`. Grok
 Custom MCP does not pay. This plugin stops on HTTP 402.
 
+## Plugin package files
+
+The plugin directory is `plugins/terrahash-autopilot/`. Grok Build Agents
+Window discovers `mcp.json`. The Grok Build CLI marketplace discovers
+`.mcp.json`. Both files keep `${AUTOPILOT_MCP_URL}` /
+`${BTC_INSIGHTS_MCP_URL}` placeholders. A customer install uses the public
+registry path above and does not require `AUTOPILOT_MCP_URL`.
+
+Reviewer steps without secrets:
+[`marketplace-reviewer.md`](./marketplace-reviewer.md).
+
 ## Explicit non-goals
 
-- No Grok marketplace submission assets
+- No Grok marketplace submission from this repository
 - No Worker URL as primary discovery
 - No Autopilot public connector claim while `publishable: false`
