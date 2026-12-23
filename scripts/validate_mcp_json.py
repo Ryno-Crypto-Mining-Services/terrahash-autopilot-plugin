@@ -33,7 +33,9 @@ ALLOWED_COMMANDS = frozenset({"npx"})
 ALLOWED_NPX_FLAGS = frozenset({"-y", "--yes"})
 ALLOWED_POST_PIN_FLAGS = frozenset({"--transport"})
 ALLOWED_POST_PIN_FLAG_VALUES = frozenset({"http-only"})
-REQUIRED_SERVERS = ("autopilot", "btc-insights")
+# Customer marketplace install ships only the public BTC Insights server.
+# Autopilot MCP stays operator/debug and is not interpolated on that path.
+REQUIRED_SERVERS = ("btc-insights",)
 REQUIRED_VARS = ("AUTOPILOT_MCP_URL", "BTC_INSIGHTS_MCP_URL")
 # Detection-only: find mcp-remote-related args without accepting altered tokens.
 _DETECT_STRIP_RE = re.compile(
@@ -390,6 +392,13 @@ def _validate_mcp_document(
     servers = mcp.get("mcpServers")
     if not isinstance(servers, dict):
         _fail(f"{label} mcpServers must be an object")
+    extra = set(servers) - set(REQUIRED_SERVERS)
+    if extra:
+        _fail(
+            f"{label} has unexpected servers: {sorted(extra)}. "
+            "Customer install ships only btc-insights so unset "
+            "AUTOPILOT_MCP_URL is never interpolated"
+        )
     for server_name in REQUIRED_SERVERS:
         entry = servers.get(server_name)
         if not isinstance(entry, dict):
@@ -403,10 +412,14 @@ def _validate_mcp_document(
         for placeholder in placeholders:
             if placeholder not in properties:
                 _fail(f"{label} uses undeclared variable {placeholder}")
+        if "AUTOPILOT_MCP_URL" in placeholders:
+            _fail(f"{label} must not interpolate AUTOPILOT_MCP_URL")
 
     raw_mcp = path.read_text(encoding="utf-8")
     if "http://" in raw_mcp or "https://" in raw_mcp:
         _fail(f"{label} must not embed concrete http(s) URLs; use placeholders")
+    if "AUTOPILOT_MCP_URL" in raw_mcp:
+        _fail(f"{label} must not reference AUTOPILOT_MCP_URL")
 
 
 def _png_dimensions(path: Path) -> tuple[int, int]:

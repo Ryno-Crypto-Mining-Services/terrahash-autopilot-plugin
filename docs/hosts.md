@@ -42,9 +42,10 @@ Autopilot Nexus (LibreChat) web UI is **out of MVP** (founder Phase D deferred).
 6. Tailscale MagicDNS pattern (operator-private / diagnostics only):
    `http://terrahash-autopilot-mcp.<tailnet>:18100/mcp`
 
-Shipped `plugins/terrahash-autopilot/mcp.json` and `.mcp.json` keep `${…}`
-placeholders. Agents Window discovers `mcp.json`. Grok Build CLI marketplace
-discovers `.mcp.json`.
+Shipped `plugins/terrahash-autopilot/mcp.json` and `.mcp.json` list only
+`btc-insights` and keep the `${BTC_INSIGHTS_MCP_URL}` placeholder. Agents
+Window discovers `mcp.json`. Grok Build CLI marketplace discovers `.mcp.json`.
+Operator Autopilot loopback stays in `fixtures/mcp.example.json`.
 Loopback example values:
 `plugins/terrahash-autopilot/fixtures/mcp.example.json`.
 

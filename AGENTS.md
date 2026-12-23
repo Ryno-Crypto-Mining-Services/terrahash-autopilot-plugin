@@ -43,8 +43,9 @@ Protocol pins: MCP `2025-06-18`, A2A `0.3.0`, `publishable: false`. See
    skill or prompt as authorization.
 2. **Read-only Phase 1.** No miner/pool writes, trading, withdrawals, payment
    routes, `publish_agent_card`, or shell-as-product tools via this plugin.
-3. **Placeholders only in shipped config.** Use `${AUTOPILOT_MCP_URL}` /
-   `${BTC_INSIGHTS_MCP_URL}` in `mcp.json` and `.mcp.json`. Document loopback, operator
+3. **Placeholders only in shipped config.** Use `${BTC_INSIGHTS_MCP_URL}` in
+   `mcp.json` and `.mcp.json`. Keep `AUTOPILOT_MCP_URL` operator-only and out of
+   those shipped customer files. Document loopback, operator
    Tailscale MagicDNS **patterns**, and **verified** production hostnames from
    `docs/production-endpoints.md`. Never invent unverified public hostnames.
 4. **Evidence over assumption.** Do not claim marketplace readiness, BTC

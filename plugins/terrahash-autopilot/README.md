@@ -51,7 +51,9 @@ autopilot-plugin call btc-insights.get_current_hashprice --arg currency=USD --ar
 ```
 
 Host MCP files: `mcp.json` (Grok Build Agents Window) and `.mcp.json`
-(Grok Build CLI marketplace) keep URL placeholders only.
+(Grok Build CLI marketplace) list only `btc-insights` and keep the
+`${BTC_INSIGHTS_MCP_URL}` placeholder. Operator Autopilot loopback stays
+in `fixtures/mcp.example.json`.
 
 Privacy: <https://rynocrypto.com/privacy/>. Terms:
 <https://rynocrypto.com/terms/>.

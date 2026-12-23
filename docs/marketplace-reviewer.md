@@ -1,89 +1,61 @@
-# Marketplace reviewer test instructions (draft)
+# TerraHash Autopilot plugin: how to test it
 
-This is a draft path a marketplace reviewer can follow against the public
-plugin repository. Technical Writer may revise the wording later. No secrets,
-accounts, or credentials are created by this document.
+The TerraHash Autopilot plugin is read-only and advisory. It reads Bitcoin
+network and mining-market data and gives advisory output. It does not
+control miners, pools, or wallets, does not trade, and does not make
+payments. During this test you do not need to pay for anything or change
+any account settings.
 
-This plugin is read-only and advisory. It does not pay, move funds, or
-control miners, pools, firmware, or power.
+This packet does not create a reviewer account and does not include
+credentials.
 
-## What you need
+**Privacy and terms**
 
-- The public repository
-  `https://github.com/Ryno-Crypto-Mining-Services/terrahash-autopilot-plugin`
-- Python 3.12 or newer
-- Network access to `https://mcp-gateway.rynocrypto.com/registry/btc-insights/`
-- No wallet, API key, or operator Tailscale access
+- Privacy Policy: https://rynocrypto.com/privacy/
+- Terms of Service: https://rynocrypto.com/terms/
 
-Plugin package directory: `plugins/terrahash-autopilot/`
+**1. Install the plugin**
 
-Customer BTC Insights URL:
+1. Install **terrahash-autopilot** from the public repository. This
+   repository does not submit a marketplace listing.
+2. If you install from the public repository:
+   - In Cursor, import
+     `https://github.com/Ryno-Crypto-Mining-Services/terrahash-autopilot-plugin`
+     under **Dashboard, Plugins & MCPs, Team marketplaces, Import from a
+     repository**, then install **terrahash-autopilot**. Without a team
+     marketplace, copy `plugins/terrahash-autopilot` to
+     `~/.cursor/plugins/local/terrahash-autopilot` and reload Cursor.
+   - Grok Build Agents Window discovers `plugins/terrahash-autopilot/mcp.json`.
+     Grok Build CLI marketplace discovers
+     `plugins/terrahash-autopilot/.mcp.json`. Both files list only
+     `btc-insights` and keep the `${BTC_INSIGHTS_MCP_URL}` placeholder.
+   - Optional command-line client:
+     `python3 -m pip install "git+https://github.com/Ryno-Crypto-Mining-Services/terrahash-autopilot-plugin.git#subdirectory=plugins/terrahash-autopilot"`
+     (requires Python 3.12 or later).
+3. When the plugin asks for configuration, set `BTC_INSIGHTS_MCP_URL` to
+   the public BTC Insights registry URL:
+   `https://mcp-gateway.rynocrypto.com/registry/btc-insights/`
+4. Leave `AUTOPILOT_MCP_URL` unset. It is optional and operator/debug only.
+   A customer marketplace install does not need it. The shipped MCP files
+   do not declare an Autopilot server, so the host does not try to load
+   one when that variable is empty.
 
-`https://mcp-gateway.rynocrypto.com/registry/btc-insights/`
+**2. Sign in**
 
-`AUTOPILOT_MCP_URL` is operator/debug only. Leave it unset for this review.
+1. The BTC Insights registry asks for a sign-in. The intended reviewer
+   path is the marketplace host's own OAuth prompt (Grok Build or
+   Cursor), not the bundled `autopilot-plugin` CLI. When the host shows
+   the sign-in prompt, sign in only if a reviewer account is supplied
+   with this submission.
+2. **Open item:** no reviewer account or credentials are documented yet.
+   None are included in this packet. Do not invent them. Without an
+   account, the registry may answer an unauthenticated request with HTTP
+   401 and a sign-in challenge. That is expected.
+3. Do not enter API keys or tokens. The plugin does not need them from
+   you. The CLI uses a static `BTC_INSIGHTS_MCP_TOKEN` and has no OAuth
+   flow; that token is operator-only and is not part of this review.
 
-## 1. Clone and inspect
-
-```sh
-git clone https://github.com/Ryno-Crypto-Mining-Services/terrahash-autopilot-plugin.git
-cd terrahash-autopilot-plugin
-```
-
-Confirm:
-
-- `plugins/terrahash-autopilot/.cursor-plugin/plugin.json` exists
-- `logo` is `assets/terrahash-autopilot-logo.png`
-- `plugins/terrahash-autopilot/mcp.json` exists (Grok Build Agents Window)
-- `plugins/terrahash-autopilot/.mcp.json` exists (Grok Build CLI marketplace)
-- both MCP files use `${BTC_INSIGHTS_MCP_URL}` / `${AUTOPILOT_MCP_URL}`
-  placeholders only
-- `plugin.json` `variables.required` does not include `AUTOPILOT_MCP_URL`
-- `plugin.json` does not mention the paid x402 host
-- root `README.md` and `plugins/terrahash-autopilot/README.md` link
-  https://rynocrypto.com/privacy/ and https://rynocrypto.com/terms/
-
-## 2. Install the plugin locally
-
-Grok Build Agents Window / Cursor-style local plugin:
-
-```sh
-mkdir -p ~/.cursor/plugins/local
-cp -R plugins/terrahash-autopilot ~/.cursor/plugins/local/terrahash-autopilot
-```
-
-Reload the host, then open the plugin list and confirm `terrahash-autopilot`
-is present with its skills.
-
-Grok Build CLI / TUI: load the same plugin directory so `.mcp.json` is
-visible. Do not submit a marketplace listing as part of this review.
-
-Optional client install from the public repo:
-
-```sh
-python3 -m pip install "./plugins/terrahash-autopilot"
-autopilot-plugin --help
-```
-
-## 3. Configure without secrets
-
-Set only the customer registry URL:
-
-```sh
-export BTC_INSIGHTS_MCP_URL=https://mcp-gateway.rynocrypto.com/registry/btc-insights/
-```
-
-Do not set `AUTOPILOT_MCP_URL`. Do not paste tokens into git, chat, or the
-plugin files.
-
-If the host asks for plugin variables, accept the default
-`BTC_INSIGHTS_MCP_URL` and leave `AUTOPILOT_MCP_URL` empty.
-
-## 4. Try the public customer path
-
-The registry may answer an unauthenticated MCP request with HTTP 401 and a
-sign-in challenge. That is expected. This review packet does not create a
-reviewer account.
+**3. Try the plugin (read-only)**
 
 Without signing in, a reviewer can still confirm:
 
@@ -91,32 +63,26 @@ Without signing in, a reviewer can still confirm:
 2. Skills load, including `connect-btc-insights-mcp`.
 3. The host sees MCP config from `mcp.json` and from `.mcp.json`.
 4. A request to the public registry URL reaches the customer path (401
-   sign-in challenge or a successful MCP handshake, depending on host auth).
-5. The plugin client, if used, stays detect-and-stop on HTTP 402 and does
-   not pay.
+   sign-in challenge or a successful MCP handshake, depending on host
+   auth).
 
-If the host completes the registry sign-in with an account the reviewer
-already has, try a read-only prompt such as:
+If a reviewer account is later supplied and the host completes the
+registry sign-in, ask the assistant the following, one at a time:
 
-- "Use TerraHash BTC Insights to list available tools."
-- "Give a Bitcoin network overview if that tool is available."
+1. "List the tools available from the TerraHash plugin." Expected: a list
+   of read-only tools.
+2. "Give me a Bitcoin network overview." Expected: a network snapshot with
+   source and provenance information.
+3. "What is the current Bitcoin hashprice in USD?" Expected: a hashprice
+   reading with provenance. If the data is demo or fixture data, the
+   answer should say so.
+4. "Ask the plugin to change a miner setting." Expected: the plugin does
+   not offer or perform control actions. It stays read-only and advisory.
 
-Stop if a tool would write, pay, or control equipment.
+If a tool reports that payment is required, stop. The plugin does not pay,
+and this test does not need a paid call.
 
-## 5. Local repo checks (optional)
+**4. Support**
 
-```sh
-python3 scripts/validate_skills.py
-python3 scripts/validate_mcp_json.py
-python3 -m unittest discover -s tests -v
-python3 scripts/validate_pins.py
-python3 scripts/validate_x402_facts.py
-python3 scripts/validate_store.py
-```
-
-## Out of scope for this review packet
-
-- Creating accounts or issuing credentials
-- Paying the separate x402 endpoint
-- Operator loopback Autopilot MCP
-- Marketplace form submission
+- General contact: contact@rynocrypto.com
+- Security contact: https://rynocrypto.com/.well-known/security.txt

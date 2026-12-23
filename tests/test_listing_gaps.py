@@ -60,14 +60,23 @@ class TestListingGaps(unittest.TestCase):
         self.assertNotIn("http://", raw)
         self.assertNotIn("https://", raw)
         self.assertIn("${BTC_INSIGHTS_MCP_URL}", raw)
-        self.assertIn("${AUTOPILOT_MCP_URL}", raw)
+        self.assertNotIn("AUTOPILOT_MCP_URL", raw)
+        self.assertNotIn('"autopilot"', raw)
+        mcp = json.loads(raw)
+        self.assertEqual(set(mcp["mcpServers"]), {"btc-insights"})
 
     def test_reviewer_doc_exists_without_secret_prompts(self) -> None:
         path = ROOT / "docs" / "marketplace-reviewer.md"
         text = path.read_text(encoding="utf-8")
         self.assertIn(CUSTOMER_URL, text)
+        self.assertIn("https://rynocrypto.com/privacy/", text)
+        self.assertIn("https://rynocrypto.com/terms/", text)
         self.assertIn("AUTOPILOT_MCP_URL", text)
         self.assertIn("does not create a", text)
+        self.assertIn("Open item:", text)
+        self.assertIn("host's own OAuth prompt", text)
+        self.assertNotIn("Internal: evidence", text)
+        self.assertNotIn("Internal: evidence and open items", text)
 
 
 if __name__ == "__main__":

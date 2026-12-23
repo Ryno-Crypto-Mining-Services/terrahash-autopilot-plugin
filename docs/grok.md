@@ -31,8 +31,8 @@ Custom MCP does not pay. This plugin stops on HTTP 402.
 
 The plugin directory is `plugins/terrahash-autopilot/`. Grok Build Agents
 Window discovers `mcp.json`. The Grok Build CLI marketplace discovers
-`.mcp.json`. Both files keep `${AUTOPILOT_MCP_URL}` /
-`${BTC_INSIGHTS_MCP_URL}` placeholders. A customer install uses the public
+`.mcp.json`. Both files list only `btc-insights` and keep the
+`${BTC_INSIGHTS_MCP_URL}` placeholder. A customer install uses the public
 registry path above and does not require `AUTOPILOT_MCP_URL`.
 
 Reviewer steps without secrets:
