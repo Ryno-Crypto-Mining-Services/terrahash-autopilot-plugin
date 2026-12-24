@@ -171,7 +171,7 @@ flowchart LR
   host["Agent host<br/>(for example Cursor)"]
   subgraph plugin["terrahash-autopilot plugin"]
     skills["Cursor skills"]
-    cfg["mcp.json<br/>URL placeholders"]
+    cfg["mcp.json and .mcp.json<br/>customer btc-insights<br/>URL placeholder"]
     subgraph core["autopilot-plugin client (autopilot_client_core)"]
       cli["cli"]
       client["AutopilotClient<br/>server ids: autopilot, btc-insights"]
